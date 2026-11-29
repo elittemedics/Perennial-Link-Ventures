@@ -82,3 +82,8 @@ Production-ready, scalable Business Directory Platform similar to Yelp, Google B
 
 ## 📄 Hostinger Cloud Deployment
 Refer to [HOSTINGER_DEPLOYMENT.md](file:///c:/Users/pc/Desktop/Perennial%20Link%20Ventures/docs/HOSTINGER_DEPLOYMENT.md) for full server setup, PM2 process configuration, Nginx reverse proxy, and SSL setup.
+# Marketplace checkout setup
+
+The store supports cash on delivery without a payment provider. To enable card and Mobile Money checkout, add `PAYSTACK_SECRET_KEY` to the server environment. The checkout stays on the Market PLV page and opens Paystack's secure inline popup; Paystack's payment form remains gateway-rendered. Configure the Paystack webhook to call `/api/v1/payments/paystack-webhook` so successful charges update order status even if the buyer closes checkout. The enabled Ghana Mobile Money networks are MTN MoMo, Telecel Cash, and AirtelTigo Money.
+
+Apply the new database migrations with `pnpm exec prisma migrate deploy` before deploying. Product uploads use the configured Vercel Blob or Cloudflare R2 storage credentials; local development writes files to the uploads directory.

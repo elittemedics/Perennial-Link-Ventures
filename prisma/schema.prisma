@@ -75,6 +75,21 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
+
 enum NotificationType {
   SYSTEM
   BUSINESS
@@ -154,6 +169,9 @@ model User {
   productReports          ProductReport[]     @relation("ProductReporter")
   followingBusinesses     BusinessFollow[]    @relation("UserFollowedBusinesses")
   businessReports         BusinessReport[]    @relation("UserBusinessReports")
+  orders                  CommerceOrder[]
+  productReviews          ProductReview[]
+  soldOrderItems          CommerceOrderItem[] @relation("ProductSellerOrders")
 
   @@index([email])
   @@index([role])
@@ -512,6 +530,7 @@ model BusinessProduct {
   discountPercentage Int?     @default(0)
   currency           String   @default("USD")
   image              String?
+  videoUrl           String?
   quantity           Int?
   location           String?
   whatsappPhone      String?
@@ -521,6 +540,7 @@ model BusinessProduct {
   viewCount          Int      @default(0)
   hasDelivery        Boolean  @default(false)
   deliveryRange      String?  // e.g. "Nationwide", "Accra & Tema", "Within 20km"
+  deliveryFee        Float    @default(0)
   itemCondition      String   @default("NewCondition") // "NewCondition" | "UsedCondition" | "RefurbishedCondition" | "DamagedCondition"
   createdAt          DateTime @default(now())
 
@@ -530,6 +550,8 @@ model BusinessProduct {
   messages ProductMessage[]
   savedBy  SavedProduct[]
   reports  ProductReport[]
+  orderItems CommerceOrderItem[]
+  productReviews ProductReview[]
 
   @@index([businessId])
   @@index([ownerId])
@@ -548,6 +570,73 @@ model BusinessProductImage {
   @@index([productId])
 }
 
+
+model CommerceOrder {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderNumber       String        @unique
+  buyerId           String        @db.Uuid
+  status            OrderStatus   @default(PENDING_PAYMENT)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentMethod     String
+  deliveryMethod    String        @default("DELIVERY")
+  paymentReference  String?       @unique
+  amount            Float
+  currency          String        @default("GHS")
+  recipientName     String
+  recipientPhone    String
+  deliveryAddress   String        @db.Text
+  deliveryCity      String
+  deliveryRegion    String?
+  buyerNote         String?       @db.Text
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  buyer User                @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  items CommerceOrderItem[]
+
+  @@index([buyerId, createdAt])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+model CommerceOrderItem {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId        String         @db.Uuid
+  productId      String         @db.Uuid
+  sellerId       String         @db.Uuid
+  title          String
+  image          String?
+  quantity       Int
+  unitPrice      Float
+  deliveryFee    Float          @default(0)
+  deliveryStatus DeliveryStatus @default(PROCESSING)
+  createdAt      DateTime       @default(now())
+
+  order   CommerceOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product BusinessProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  seller  User            @relation("ProductSellerOrders", fields: [sellerId], references: [id], onDelete: Restrict)
+  review  ProductReview?
+
+  @@index([sellerId, deliveryStatus])
+  @@index([productId])
+}
+
+model ProductReview {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderItemId String   @unique @db.Uuid
+  productId   String   @db.Uuid
+  userId      String   @db.Uuid
+  rating      Int
+  comment     String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  orderItem CommerceOrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  product   BusinessProduct   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([userId])
+}
 
 model BusinessContact {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid

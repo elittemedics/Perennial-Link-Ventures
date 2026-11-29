@@ -4,16 +4,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, Package, ShoppingBag, MessageSquare } from 'lucide-react';
+import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, Package, ShoppingBag, MessageSquare, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { readApiResponse } from '@/lib/api-client';
 import { Badge } from '@/components/ui/badge';
+import { readCart } from '@/lib/cart';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const [user, setUser] = useState<{ name: string | null; role: string } | null>(null);
+  const [cartCount, setCartCount] = useState(0);
   const router = useRouter();
 
   const loadUser = useCallback(() => {
@@ -35,6 +37,14 @@ export default function Navbar() {
     window.addEventListener('auth-changed', handleAuthenticationChange);
     return () => window.removeEventListener('auth-changed', handleAuthenticationChange);
   }, [loadUser]);
+
+  useEffect(() => {
+    const syncCart = () => setCartCount(readCart().reduce((total, entry) => total + entry.quantity, 0));
+    syncCart();
+    window.addEventListener('plv-cart-change', syncCart);
+    window.addEventListener('storage', syncCart);
+    return () => { window.removeEventListener('plv-cart-change', syncCart); window.removeEventListener('storage', syncCart); };
+  }, []);
 
   useEffect(() => {
     if (!isProfileDropdownOpen) return;
@@ -99,6 +109,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
+            <Link href="/checkout" className="relative flex items-center gap-1 font-bold text-navy hover:text-gold"><ShoppingBag className="h-4 w-4" />Cart{cartCount > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-[10px]">{cartCount}</span>}</Link>
             <Link href="/" className="hover:text-gold transition-colors">
               Home
             </Link>
@@ -182,6 +193,16 @@ export default function Navbar() {
                       Messages &amp; Inquiries
                     </Link>
 
+                    <Link href="/account/orders" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                      <ShoppingBag className="w-4 h-4 text-sea" /> Orders &amp; Reviews
+                    </Link>
+
+                    {role === 'BUSINESS_OWNER' && (
+                      <Link href="/dashboard/owner/orders" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                        <Package className="w-4 h-4 text-sea" /> Customer Orders
+                      </Link>
+                    )}
+
                     {role === 'BUSINESS_OWNER' && (
                       <Link
                         href="/dashboard/owner/listings/new"
@@ -263,6 +284,7 @@ export default function Navbar() {
             <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-gold-50 font-bold text-gold-700 flex items-center gap-2">
               🛍️ Marketplace
             </Link>
+            <Link href="/checkout" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center gap-2"><ShoppingBag className="h-4 w-4" /> Cart {cartCount > 0 ? `(${cartCount})` : ''}</Link>
             <Link href="/listings" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50">
               Browse Businesses
             </Link>
@@ -286,6 +308,8 @@ export default function Navbar() {
                     Dashboard
                   </Button>
                 </Link>
+                <Link href="/account/orders" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><Package className="h-4 w-4" /> Orders &amp; Reviews</Button></Link>
+                {role === 'BUSINESS_OWNER' && <Link href="/dashboard/owner/orders" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><Truck className="h-4 w-4" /> Customer Orders</Button></Link>}
                 <button type="button" onClick={handleSellClick} className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 text-sm transition-colors w-full">
                   <ShoppingBag className="w-4 h-4" /> Sell a Product
                 </button>

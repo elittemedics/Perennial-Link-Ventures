@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
+import AddToCartButton from '@/components/products/AddToCartButton';
 
 export interface ProductModalProps {
   product: {
@@ -26,6 +27,7 @@ export interface ProductModalProps {
     location?: string | null;
     productCategory?: string;
     hasDelivery?: boolean;
+    videoUrl?: string | null;
     deliveryRange?: string | null;
     business: {
       name: string;
@@ -48,6 +50,12 @@ type MessageItem = {
 };
 
 export default function ProductModal({ product, onClose, directContact = false }: ProductModalProps) {
+  const allImages =
+    product?.images && product.images.length > 0
+      ? product.images.map((img) => img.url)
+      : product?.image
+      ? [product.image]
+      : ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [saved, setSaved] = useState(false);
   const [savingLoading, setSavingLoading] = useState(false);
@@ -85,35 +93,9 @@ export default function ProductModal({ product, onClose, directContact = false }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [product]);
-
-  if (!product) return null;
-
-  // Build image list
-  const allImages =
-    product.images && product.images.length > 0
-      ? product.images.map((img) => img.url)
-      : product.image
-      ? [product.image]
-      : ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'];
+  }, [allImages.length, onClose]);
 
   const activeImageUrl = allImages[activeImageIndex] || allImages[0];
-
-  const sellerPhone = product.whatsappPhone || product.business?.whatsapp || product.business?.phone;
-  const formattedPhone = formatWhatsAppNumber(sellerPhone);
-
-  const discount =
-    product.discountPercentage ||
-    (product.originalPrice && product.originalPrice > product.price
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : null);
-
-  const whatsappMessage = encodeURIComponent(
-    `Hi, I am interested in buying "${product.title}" listed on Perennial Link Ventures.`
-  );
-  const whatsappUrl = formattedPhone
-    ? `https://wa.me/${formattedPhone}?text=${whatsappMessage}`
-    : '#';
 
   const nextImage = (e?: React.MouseEvent | React.TouchEvent) => {
     if (e) e.stopPropagation();
@@ -143,15 +125,16 @@ export default function ProductModal({ product, onClose, directContact = false }
 
   // Load save status
   useEffect(() => {
+    if (!product) return;
     fetch(`/api/v1/products/${product.id}/save`)
       .then((r) => r.json())
       .then((d) => { if (d.success) setSaved(d.saved); })
       .catch(() => null);
-  }, [product.id]);
+  }, [product?.id]);
 
   // Load messages when panel opens
   useEffect(() => {
-    if (!showMessages) return;
+    if (!product || !showMessages) return;
     fetch(`/api/v1/products/${product.id}/messages`)
       .then((r) => r.json())
       .then((d) => {
@@ -161,11 +144,27 @@ export default function ProductModal({ product, onClose, directContact = false }
         }
       })
       .catch(() => null);
-  }, [showMessages, product.id]);
+  }, [showMessages, product?.id]);
 
   useEffect(() => {
     msgEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  if (!product) return null;
+
+  const sellerPhone = product.whatsappPhone || product.business?.whatsapp || product.business?.phone;
+  const formattedPhone = formatWhatsAppNumber(sellerPhone);
+  const discount =
+    product.discountPercentage ||
+    (product.originalPrice && product.originalPrice > product.price
+      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+      : null);
+  const whatsappMessage = encodeURIComponent(
+    `Hi, I am interested in buying "${product.title}" listed on Perennial Link Ventures.`
+  );
+  const whatsappUrl = formattedPhone
+    ? `https://wa.me/${formattedPhone}?text=${whatsappMessage}`
+    : '#';
 
   const handleSave = async () => {
     setSavingLoading(true);
@@ -247,6 +246,7 @@ export default function ProductModal({ product, onClose, directContact = false }
           onTouchEnd={handleTouchEnd}
         >
           <div className="relative flex-1 w-full aspect-square md:aspect-auto rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-white/10">
+          {product.videoUrl && <video src={product.videoUrl} controls playsInline preload="metadata" className="absolute inset-0 z-20 h-full w-full bg-black object-contain" aria-label={`${product.title} video`} />}
             <Image
               src={activeImageUrl}
               alt={product.title}
@@ -399,6 +399,7 @@ export default function ProductModal({ product, onClose, directContact = false }
 
           {/* ─── Contact Actions ─── */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
+            {product.price > 0 && <AddToCartButton productId={product.id} className="w-full" />}
             {directContact && formattedPhone ? (
               <>
                 <a

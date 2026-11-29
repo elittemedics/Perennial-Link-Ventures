@@ -1,9 +1,13 @@
 import { imageProcessor, ProcessedImageResult } from './sharpProcessor';
 import { del, put } from '@vercel/blob';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import fs from 'fs/promises';
+import path from 'path';
+import crypto from 'crypto';
 
 export interface IStorageProvider {
   uploadImage(buffer: Buffer, originalName: string, prefix?: string): Promise<ProcessedImageResult>;
+  uploadVideo(buffer: Buffer, originalName: string, contentType: string, prefix?: string): Promise<string>;
   deleteImage(urlOrFilename: string): Promise<boolean>;
 }
 
@@ -14,6 +18,14 @@ export class LocalStorageProvider implements IStorageProvider {
 
   async deleteImage(filename: string): Promise<boolean> {
     return imageProcessor.deleteImage(filename);
+  }
+  async uploadVideo(buffer: Buffer, originalName: string, contentType: string, prefix = 'product'): Promise<string> {
+    const ext = path.extname(originalName).toLowerCase() || '.mp4';
+    const key = `${prefix}_${crypto.randomUUID()}${ext}`.replace(/[^a-zA-Z0-9_./-]/g, '_');
+    const dir = path.join(process.env.UPLOAD_DIR || './public/uploads', path.dirname(key));
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(process.env.UPLOAD_DIR || './public/uploads', key), buffer);
+    return `/uploads/${key}`;
   }
 }
 
@@ -31,6 +43,11 @@ class VercelBlobStorageProvider implements IStorageProvider {
 
   async deleteImage(urlOrFilename: string): Promise<boolean> {
     try { await del(urlOrFilename); return true; } catch { return false; }
+  }
+  async uploadVideo(buffer: Buffer, originalName: string, contentType: string, prefix = 'product'): Promise<string> {
+    const ext = path.extname(originalName).toLowerCase() || '.mp4';
+    const name = `${prefix}_${crypto.randomUUID()}${ext}`.replace(/[^a-zA-Z0-9_./-]/g, '_');
+    return (await put(`uploads/${name}`, buffer, { access: 'public', contentType, addRandomSuffix: false })).url;
   }
 }
 
@@ -94,6 +111,13 @@ class CloudflareR2StorageProvider implements IStorageProvider {
       return false;
     }
   }
+  async uploadVideo(buffer: Buffer, originalName: string, contentType: string, prefix = 'product'): Promise<string> {
+    const ext = path.extname(originalName).toLowerCase() || '.mp4';
+    const key = `uploads/${prefix}_${crypto.randomUUID()}${ext}`.replace(/[^a-zA-Z0-9_./-]/g, '_');
+    await this.s3Client.send(new PutObjectCommand({ Bucket: this.bucket, Key: key, Body: buffer, ContentType: contentType }));
+    const baseUrl = this.publicUrl || `https://${this.bucket}.${process.env.CLOUDFLARE_R2_ACCOUNT_ID}.r2.cloudflarestorage.com`;
+    return `${baseUrl}/${key}`;
+  }
 }
 
 class UnconfiguredVercelStorageProvider implements IStorageProvider {
@@ -101,6 +125,7 @@ class UnconfiguredVercelStorageProvider implements IStorageProvider {
     throw new Error('Uploads on Vercel require BLOB_READ_WRITE_TOKEN or Cloudflare R2 credentials (CLOUDFLARE_R2_ACCOUNT_ID, CLOUDFLARE_R2_ACCESS_KEY_ID, CLOUDFLARE_R2_SECRET_ACCESS_KEY, CLOUDFLARE_R2_BUCKET_NAME).');
   }
   async deleteImage(): Promise<boolean> { return false; }
+  async uploadVideo(): Promise<string> { throw new Error('Uploads on Vercel require BLOB_READ_WRITE_TOKEN or Cloudflare R2 credentials.'); }
 }
 
 const isCloudflareR2Configured = Boolean(

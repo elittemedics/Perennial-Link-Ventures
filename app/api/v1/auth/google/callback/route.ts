@@ -106,10 +106,15 @@ export async function GET(req: NextRequest) {
       if (user.status !== UserStatus.ACTIVE) {
         return redirectToLogin(req, 'Your account has been suspended. Contact support.');
       }
+      const emailOwner = await db.user.findUnique({ where: { email }, select: { id: true } });
       user = await db.user.update({
         where: { id: user.id },
         data: {
-          email,
+          // A Google account is keyed by Google's stable subject ID. If the
+          // address changed and is already owned by another local account,
+          // keep this account's current email rather than violating the unique
+          // constraint or silently merging two accounts.
+          ...(emailOwner && emailOwner.id !== user.id ? {} : { email }),
           emailVerified: user.emailVerified ?? new Date(),
           image: user.image ?? googleUser.picture ?? null,
           name: user.name ?? googleUser.name ?? null,
@@ -133,7 +138,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL(dest, req.nextUrl));
   } catch (err) {
     console.error('Google OAuth callback error:', err);
-    return redirectToLogin(req, err instanceof Error ? err.message : 'Google sign-in failed. Please try again.');
+    return redirectToLogin(req, 'Google sign-in failed. Please try again.');
   }
 }
 

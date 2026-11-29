@@ -11,6 +11,8 @@ import {
 import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
 import ProductCard from '@/components/products/ProductCard';
 import ProductGalleryViewer from './ProductGalleryViewer';
+import AddToCartButton from '@/components/products/AddToCartButton';
+import ProductReviews from '@/components/products/ProductReviews';
 
 export const dynamic = 'force-dynamic';
 
@@ -384,6 +386,7 @@ export default async function ProductPage(props: ProductPageProps) {
               </div>
 
               {/* Title */}
+              {product.videoUrl && <video src={product.videoUrl} controls playsInline preload="metadata" className="w-full max-h-[28rem] rounded-2xl bg-black object-contain" aria-label={`${product.title} video`} />}
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
                 {product.title}
               </h1>
@@ -473,6 +476,7 @@ export default async function ProductPage(props: ProductPageProps) {
 
               {/* Contact CTAs */}
               <div className="space-y-2 pt-2 border-t border-slate-100">
+                {product.price > 0 && <AddToCartButton productId={product.id} className="w-full" />}
                 {formattedPhone ? (
                   <>
                     <a
@@ -525,6 +529,7 @@ export default async function ProductPage(props: ProductPageProps) {
           </div>
 
           {/* ── Related Products ── */}
+          <ProductReviews productId={product.id} />
           {relatedProducts.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-5">

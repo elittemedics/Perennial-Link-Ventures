@@ -27,8 +27,12 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Permission denied.' }, { status: 403 });
     }
 
+    const orderedCount = await db.commerceOrderItem.count({ where: { productId: id } });
+    if (orderedCount) {
+      await db.businessProduct.update({ where: { id }, data: { isAvailable: false } });
+      return NextResponse.json({ success: true, message: 'Product removed from the store. Its completed order history was kept.' });
+    }
     await db.businessProduct.delete({ where: { id } });
-
     return NextResponse.json({ success: true, message: 'Product deleted successfully.' });
   } catch (error) {
     console.error('Delete Product Error:', error);

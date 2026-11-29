@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import MultiImageUpload from '@/components/common/MultiImageUpload';
+import ProductVideoUpload from '@/components/common/ProductVideoUpload';
 import { Package, PlusCircle, Trash2, ArrowLeft, Store, Pencil } from 'lucide-react';
 import { readApiResponse } from '@/lib/api-client';
 import { formatGHS } from '@/lib/utils';
@@ -27,6 +28,8 @@ interface Product {
   quantity?: number | null;
   location?: string | null;
   image?: string | null;
+  videoUrl?: string | null;
+  deliveryFee?: number;
   images?: { id?: string; url: string; sortOrder?: number }[];
   productCategory: string;
   itemCondition?: string;
@@ -79,6 +82,8 @@ export default function OwnerProductsPage() {
     itemCondition: 'NewCondition',
     image: null as string | null,
     images: [] as string[],
+    videoUrl: null as string | null,
+    deliveryFee: '',
   });
 
   const [formData, setFormData] = useState({
@@ -96,6 +101,8 @@ export default function OwnerProductsPage() {
     images: [] as string[],
     hasDelivery: false,
     deliveryRange: '',
+    videoUrl: null as string | null,
+    deliveryFee: '',
   });
 
   const fetchData = async () => {
@@ -143,7 +150,7 @@ export default function OwnerProductsPage() {
 
     try {
       const payload = {
-        businessId: formData.businessId,
+        businessId: formData.businessId || null,
         title: formData.title,
         description: formData.description || undefined,
         price: parseFloat(formData.price) || 0,
@@ -155,8 +162,10 @@ export default function OwnerProductsPage() {
         itemCondition: formData.itemCondition,
         image: formData.images.length > 0 ? formData.images[0] : formData.image || undefined,
         images: formData.images,
+        videoUrl: formData.videoUrl || undefined,
         hasDelivery: formData.hasDelivery,
         deliveryRange: formData.deliveryRange || undefined,
+        deliveryFee: Number(formData.deliveryFee) || 0,
       };
 
       const res = await fetch('/api/v1/products', {
@@ -185,6 +194,8 @@ export default function OwnerProductsPage() {
         images: [],
         hasDelivery: false,
         deliveryRange: '',
+        videoUrl: null,
+        deliveryFee: '',
         itemCondition: 'NewCondition',
       }));
 
@@ -228,6 +239,8 @@ export default function OwnerProductsPage() {
       itemCondition: product.itemCondition || 'NewCondition',
       image: product.image || null,
       images: existingImages,
+      videoUrl: product.videoUrl || null,
+      deliveryFee: product.deliveryFee ? String(product.deliveryFee) : '',
     });
   };
 
@@ -250,6 +263,8 @@ export default function OwnerProductsPage() {
           itemCondition: editDraft.itemCondition,
           image: editDraft.images.length > 0 ? editDraft.images[0] : null,
           images: editDraft.images,
+          videoUrl: editDraft.videoUrl,
+          deliveryFee: Number(editDraft.deliveryFee) || 0,
         }),
       });
       const data = await readApiResponse<{ success?: boolean; error?: string; product?: Product }>(response);
@@ -429,13 +444,10 @@ export default function OwnerProductsPage() {
                   <span className="text-xs font-medium text-slate-700">I offer delivery for this product</span>
                 </label>
                 {formData.hasDelivery && (
-                  <Input
-                    label="Delivery range / area"
-                    value={formData.deliveryRange}
-                    onChange={(e) => setFormData({ ...formData, deliveryRange: e.target.value })}
-                    placeholder="e.g. Nationwide, Accra only, Within 20km"
-                    helperText="Let buyers know how far you can deliver."
-                  />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Input label="Delivery range / area" value={formData.deliveryRange} onChange={(e) => setFormData({ ...formData, deliveryRange: e.target.value })} placeholder="e.g. Nationwide, Accra only, Within 20km" helperText="Let buyers know where you deliver." />
+                    <Input label="Delivery fee (GHS)" type="number" min="0" step="0.01" value={formData.deliveryFee} onChange={(e) => setFormData({ ...formData, deliveryFee: e.target.value })} placeholder="0.00" helperText="Added to checkout when delivery is selected." />
+                  </div>
                 )}
               </div>
 
@@ -448,6 +460,7 @@ export default function OwnerProductsPage() {
                   prefix="product"
                 />
               </div>
+              <ProductVideoUpload value={formData.videoUrl} onChange={(videoUrl) => setFormData({ ...formData, videoUrl })} />
 
               <Button type="submit" variant="primary" isLoading={isLoading} className="w-full gap-2 sm:col-span-2">
                 <PlusCircle className="w-4 h-4" /> Save Product to Store
@@ -491,6 +504,7 @@ export default function OwnerProductsPage() {
                   <Input label="Quantity (optional)" type="number" value={editDraft.quantity} onChange={(e) => setEditDraft({ ...editDraft, quantity: e.target.value })} />
                 </div>
                 <Input label="Location (optional)" value={editDraft.location} onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })} />
+                <Input label="Delivery fee (GHS)" type="number" min="0" step="0.01" value={editDraft.deliveryFee} onChange={(e) => setEditDraft({ ...editDraft, deliveryFee: e.target.value })} helperText="Set 0 if delivery is free or the fee is arranged with the buyer." />
                 <Input label="WhatsApp or phone number" type="tel" value={editDraft.whatsappPhone} onChange={(e) => setEditDraft({ ...editDraft, whatsappPhone: e.target.value })} />
                 <Textarea label="Description (optional)" rows={3} value={editDraft.description} onChange={(e) => setEditDraft({ ...editDraft, description: e.target.value })} />
                 <MultiImageUpload
@@ -500,6 +514,7 @@ export default function OwnerProductsPage() {
                   maxImages={4}
                   prefix="product"
                 />
+                <ProductVideoUpload value={editDraft.videoUrl} onChange={(videoUrl) => setEditDraft({ ...editDraft, videoUrl })} />
                 <Button type="submit" variant="primary" className="gap-2"><Pencil className="w-4 h-4" /> Save changes</Button>
               </form>
             </Card>

@@ -105,19 +105,23 @@ export const SupportTicketSchema = z.object({
 });
 
 export const ProductSchema = z.object({
-  businessId: z.string().uuid().optional().nullable(),
+  // The dashboard's "no business" option submits an empty string in older
+  // clients. Normalize it to null so individual sellers can post normally.
+  businessId: z.preprocess((value) => value === '' || value === undefined ? null : value, z.string().uuid().nullable()),
   title: z.string().min(2, 'Product title is required.'),
   description: z.string().optional().nullable(),
   price: z.number().min(0, 'Price must be non-negative.').optional().default(0),
   originalPrice: z.number().optional().nullable(),
   currency: z.string().default('GHS'),
   image: z.string().optional().nullable(),
+  videoUrl: z.string().url().optional().nullable(),
   images: z.array(z.string()).optional().default([]),
   quantity: z.number().optional().nullable(),
   location: z.string().optional().nullable(),
   whatsappPhone: z.string().min(6, 'Please add a WhatsApp or phone number customers can use.').optional().nullable(),
   productCategory: z.string().default('Other categories'),
   itemCondition: z.enum(['NewCondition', 'UsedCondition', 'RefurbishedCondition', 'DamagedCondition']).default('NewCondition'),
+  deliveryFee: z.number().min(0).max(100000).optional().default(0),
 });
 
 export const ServiceSchema = z.object({

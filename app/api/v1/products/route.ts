@@ -9,11 +9,13 @@ export async function GET(req: NextRequest) {
     const businessId = searchParams.get('businessId') || undefined;
     const mine = searchParams.get('mine') === 'true';
     const category = searchParams.get('category') || undefined;
+    const ids = searchParams.get('ids')?.split(',').filter(Boolean).slice(0, 30) || [];
     const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
 
     const whereClause: any = { isAvailable: true };
     if (businessId) whereClause.businessId = businessId;
     if (category) whereClause.productCategory = category;
+    if (ids.length) whereClause.id = { in: ids };
     if (mine) {
       const user = await getSessionUser();
       if (!user) return NextResponse.json({ success: false, error: 'Unauthorized access.' }, { status: 401 });
@@ -84,6 +86,7 @@ export async function POST(req: NextRequest) {
         originalPrice: validated.originalPrice || null,
         currency: validated.currency || 'GHS',
         image: validated.image || (validated.images && validated.images.length > 0 ? validated.images[0] : null),
+        videoUrl: validated.videoUrl || null,
         quantity: validated.quantity !== undefined ? validated.quantity : null,
         location: validated.location || null,
         whatsappPhone: validated.whatsappPhone || business?.whatsapp || business?.phone || null,
@@ -91,6 +94,7 @@ export async function POST(req: NextRequest) {
         itemCondition: validated.itemCondition || 'NewCondition',
         hasDelivery: (body.hasDelivery === true) || false,
         deliveryRange: body.deliveryRange || null,
+        deliveryFee: validated.deliveryFee || 0,
         images: validated.images && validated.images.length > 0 ? {
           create: validated.images.map((url: string, idx: number) => ({
             url,

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { storageProvider } from '@/lib/storage';
 import { getSessionUser } from '@/lib/auth/better-auth';
+import { parseBuffer } from 'music-metadata';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB limit
+const VIDEO_TYPES: Record<string, string> = {
+  'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov',
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,10 +18,25 @@ export async function POST(req: NextRequest) {
 
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
-    const prefix = (formData.get('prefix') as string) || 'listing';
+    const requestedPrefix = (formData.get('prefix') as string) || 'listing';
+    const prefix = `${user.id}/${requestedPrefix.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
     if (!file) {
       return NextResponse.json({ success: false, error: 'No upload file provided.' }, { status: 400 });
+    }
+
+    const videoType = Object.keys(VIDEO_TYPES).find((type) => file.type.startsWith(type));
+    if (videoType) {
+      if (file.size > 200 * 1024 * 1024) {
+        return NextResponse.json({ success: false, error: 'Product video must be smaller than 200MB.' }, { status: 400 });
+      }
+      const videoBuffer = Buffer.from(await file.arrayBuffer());
+      let duration: number;
+      try { duration = (await parseBuffer(videoBuffer, videoType, { duration: true })).format.duration || 0; }
+      catch { return NextResponse.json({ success: false, error: 'This video could not be checked. Try an MP4, WebM, or MOV file.' }, { status: 400 }); }
+      if (!duration || duration > 10.1) return NextResponse.json({ success: false, error: 'Product videos must be 10 seconds or shorter. Select the video again to trim it automatically.' }, { status: 400 });
+      const url = await storageProvider.uploadVideo(videoBuffer, file.name || `product${VIDEO_TYPES[videoType]}`, videoType, prefix);
+      return NextResponse.json({ success: true, url, mediaType: 'video' });
     }
 
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {

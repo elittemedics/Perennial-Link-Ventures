@@ -135,7 +135,7 @@ export class BusinessRepository {
    * Create a new Business listing with unique slug generation
    */
   static async create(data: Omit<Prisma.BusinessUncheckedCreateInput, 'slug'>) {
-    let baseSlug = slugify(data.name as string);
+    const baseSlug = slugify(data.name as string);
     let uniqueSlug = baseSlug;
     let count = 1;
 
