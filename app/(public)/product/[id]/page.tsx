@@ -392,6 +392,9 @@ export default async function ProductPage(props: ProductPageProps) {
                   </span>
                 )}
               </div>
+              <div className="sticky top-16 z-10 bg-white/95 py-1 backdrop-blur-sm">
+                {product.price > 0 ? <AddToCartButton productId={product.id} className="w-full" /> : <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-600">Ask the seller for a price before ordering.</p>}
+              </div>
 
               {/* Delivery info */}
               <div className="flex items-center gap-2">
@@ -466,7 +469,6 @@ export default async function ProductPage(props: ProductPageProps) {
 
               {/* Contact CTAs */}
               <div className="space-y-2 pt-2 border-t border-slate-100">
-                {product.price > 0 && <AddToCartButton productId={product.id} className="w-full" />}
                 {product.business && (
                   <Link
                     href={`/business/${product.business.slug}#business-inquiry`}

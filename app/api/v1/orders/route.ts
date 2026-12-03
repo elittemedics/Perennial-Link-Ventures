@@ -46,18 +46,23 @@ export async function POST(req: NextRequest) {
     if ([...quantities.values()].some((quantity) => quantity > 50)) return NextResponse.json({ success: false, error: 'Maximum 50 units per product.' }, { status: 400 });
     const products = await db.businessProduct.findMany({ where: { id: { in: [...quantities.keys()] }, isAvailable: true }, include: { business: { select: { ownerId: true } } } });
     if (products.length !== quantities.size) return NextResponse.json({ success: false, error: 'A product in your cart is no longer available.' }, { status: 409 });
+    // For a product attached to a business, the business owner is the seller.
+    // Standalone listings use the product owner. Older product records may
+    // have an ownerId that no longer matches the business owner.
+    const getSellerId = (product: (typeof products)[number]) => product.business?.ownerId || product.ownerId;
     if (paymentMethod !== 'PAY_ON_DELIVERY') {
-      const sellerIds = [...new Set(products.map((product) => product.ownerId || product.business?.ownerId).filter((id): id is string => Boolean(id)))];
+      const sellerIds = [...new Set(products.map(getSellerId).filter((id): id is string => Boolean(id)))];
+      if (products.some((product) => !getSellerId(product))) return NextResponse.json({ success: false, error: 'A product in your cart is not linked to a seller account yet.' }, { status: 409 });
       const payoutUsers = await db.user.findMany({ where: { id: { in: sellerIds } }, select: { id: true, payoutRecipientCode: true } });
       if (payoutUsers.length !== sellerIds.length || payoutUsers.some((seller) => !seller.payoutRecipientCode)) {
         return NextResponse.json({ success: false, error: 'A seller in your cart has not added a bank or mobile money payout method yet. Choose cash on delivery or try again later.' }, { status: 409 });
       }
     }
     const rows = products.map((product) => {
-      const sellerId = product.ownerId || product.business?.ownerId;
+      const sellerId = getSellerId(product);
       const quantity = quantities.get(product.id)!;
-      if (!sellerId || sellerId === user.id) throw new Error('A product in your cart cannot be purchased from its current seller.');
-      if (!product.business || product.business.ownerId !== sellerId) throw new Error(`${product.title} does not have a valid seller account.`);
+      if (!sellerId) throw new Error(`${product.title} is not linked to a seller account yet. Please contact support.`);
+      if (sellerId === user.id) throw new Error(`You are signed in as the seller of “${product.title}”. Sign in with a separate buyer account to order it.`);
       if (product.quantity !== null && product.quantity < quantity) throw new Error(`${product.title} does not have enough stock.`);
       if (product.price <= 0) throw new Error(`${product.title} is inquiry only and cannot be checked out online.`);
       if (product.currency !== 'GHS') throw new Error('Checkout currently supports Ghana cedi listings only.');

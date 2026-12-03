@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { getSessionUser } from '@/lib/auth/better-auth';
 import { startVendorPayouts } from '@/lib/payments/paystack-vendor-payouts';
+import { matchesPaystackOrderAmount } from '@/lib/payments/paystack-amount';
 
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
   if (order.status !== 'PENDING_PAYMENT' || !process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ success: false, error: 'This payment is not waiting for verification.' }, { status: 409 });
   const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` }, cache: 'no-store' });
   const payload = await response.json();
-  if (!response.ok || !payload.status || payload.data?.status !== 'success' || payload.data?.currency !== 'GHS' || Number(payload.data?.amount) !== Math.round(order.amount * 100)) return NextResponse.json({ success: false, error: 'Payment is still processing. Contact support if this continues.' }, { status: 402 });
+  if (!response.ok || !payload.status || payload.data?.status !== 'success' || payload.data?.currency !== 'GHS' || !matchesPaystackOrderAmount(payload.data, Math.round(order.amount * 100))) return NextResponse.json({ success: false, error: 'Payment is still processing. Contact support if this continues.' }, { status: 402 });
   const updated = await db.commerceOrder.updateMany({ where: { id: order.id, buyerId: user.id, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' }, data: { paymentStatus: 'COMPLETED', status: 'CONFIRMED' } });
   if (!updated.count) return NextResponse.json({ success: false, error: 'Order state changed during payment verification.' }, { status: 409 });
   await startVendorPayouts(order.id);

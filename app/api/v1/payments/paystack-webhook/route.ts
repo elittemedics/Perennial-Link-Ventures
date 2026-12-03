@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import db from '@/lib/db';
 import { startVendorPayouts } from '@/lib/payments/paystack-vendor-payouts';
+import { matchesPaystackOrderAmount } from '@/lib/payments/paystack-amount';
 
 export async function POST(req: NextRequest) {
   const secret = process.env.PAYSTACK_SECRET_KEY;
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     const event = JSON.parse(raw);
     if (event.event === 'charge.success' && event.data?.reference) {
       const order = await db.commerceOrder.findUnique({ where: { paymentReference: event.data.reference } });
-      if (order && event.data.status === 'success' && event.data.currency === 'GHS' && Number(event.data.amount) === Math.round(order.amount * 100)) {
+      if (order && event.data.status === 'success' && event.data.currency === 'GHS' && matchesPaystackOrderAmount(event.data, Math.round(order.amount * 100))) {
         const update = await db.commerceOrder.updateMany({ where: { id: order.id, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' }, data: { paymentStatus: 'COMPLETED', status: 'CONFIRMED' } });
         if (update.count || order.paymentStatus === 'COMPLETED') await startVendorPayouts(order.id);
       } else if (order && event.data.status === 'success') {

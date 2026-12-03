@@ -30,6 +30,14 @@ export async function GET(req: NextRequest) {
 
   cookieStore.set('plv_oauth_state', state, base);
   cookieStore.set('plv_oauth_verifier', codeVerifier, base);
+  cookieStore.delete('plv_oauth_next');
+  const next = sanitizeNext(req.nextUrl.searchParams.get('next'));
+  if (next) cookieStore.set('plv_oauth_next', next, base);
 
   return NextResponse.redirect(authUrl);
+}
+
+function sanitizeNext(value: string | null) {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.includes('://')) return null;
+  return value;
 }

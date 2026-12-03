@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { getSessionUser } from '@/lib/auth/better-auth';
 import { startVendorPayouts } from '@/lib/payments/paystack-vendor-payouts';
+import { matchesPaystackOrderAmount } from '@/lib/payments/paystack-amount';
 
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
@@ -14,7 +15,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ success: false, error: 'Online payment verification is not configured.' }, { status: 503 });
   const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(order.paymentReference)}`, { headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` }, cache: 'no-store' });
   const payload = await response.json();
-  if (!response.ok || !payload.status || payload.data?.status !== 'success' || payload.data?.currency !== 'GHS' || Number(payload.data?.amount) !== Math.round(order.amount * 100)) {
+  if (!response.ok || !payload.status || payload.data?.status !== 'success' || payload.data?.currency !== 'GHS' || !matchesPaystackOrderAmount(payload.data, Math.round(order.amount * 100))) {
     return NextResponse.json({ success: false, error: 'Payment is not confirmed yet. Wait for the payment prompt, then try again.' }, { status: 402 });
   }
   const result = await db.commerceOrder.updateMany({ where: { id, buyerId: user.id, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' }, data: { paymentStatus: 'COMPLETED', status: 'CONFIRMED' } });

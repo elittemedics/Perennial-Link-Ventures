@@ -15,6 +15,9 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const isRegistered = searchParams.get('registered') === 'true';
   const oauthError = searchParams.get('error');
+  const nextPath = searchParams.get('next');
+  const safeNextPath = nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') && !nextPath.includes('\\') ? nextPath : null;
+  const checkoutSignIn = safeNextPath === '/checkout';
 
   const [email, setEmail]             = useState('');
   const [password, setPassword]       = useState('');
@@ -30,7 +33,7 @@ function LoginContent() {
     setError(null);
     // Redirect through the API route — it sets the PKCE/state cookies and
     // forwards to Google's consent screen.
-    window.location.href = '/api/v1/auth/google';
+    window.location.href = safeNextPath ? `/api/v1/auth/google?next=${encodeURIComponent(safeNextPath)}` : '/api/v1/auth/google';
   };
 
 
@@ -52,9 +55,9 @@ function LoginContent() {
 
       window.dispatchEvent(new CustomEvent('auth-changed', { detail: data.user }));
       if (data.showOnboarding) {
-        router.replace('/dashboard/owner?welcome=true');
+        router.replace(safeNextPath || '/dashboard/owner?welcome=true');
       } else {
-        router.replace('/dashboard');
+        router.replace(safeNextPath || '/dashboard');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
@@ -74,7 +77,7 @@ function LoginContent() {
             Sign In to Your Account
           </CardTitle>
           <CardDescription className="text-slate-500 text-xs">
-            Access your business dashboard, reviews, and inquiries.
+            {checkoutSignIn ? 'Sign in with Google to continue to your checkout. Your cart will stay saved.' : 'Access your business dashboard, reviews, and inquiries.'}
           </CardDescription>
         </CardHeader>
 

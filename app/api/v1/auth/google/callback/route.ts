@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
 
   const expectedState = cookieStore.get('plv_oauth_state')?.value;
   const codeVerifier = cookieStore.get('plv_oauth_verifier')?.value;
+  const nextPath = sanitizeNext(cookieStore.get('plv_oauth_next')?.value || null);
 
   // CSRF check: state must match the one we issued; verifier must still be present.
   if (!expectedState || !codeVerifier || expectedState !== state) {
@@ -48,6 +49,7 @@ export async function GET(req: NextRequest) {
   // Consume the one-time cookies regardless of outcome.
   cookieStore.delete('plv_oauth_state');
   cookieStore.delete('plv_oauth_verifier');
+  cookieStore.delete('plv_oauth_next');
 
   try {
     const tokens = await exchangeCodeForTokens(code, codeVerifier);
@@ -130,16 +132,21 @@ export async function GET(req: NextRequest) {
 
     // On success we land the user straight in with their fresh session cookie.
     // The redirect path mirrors password login so returning owners keep their flow.
-    const dest = showOnboarding
+    const dest = nextPath || (showOnboarding
       ? '/dashboard/owner?welcome=true'
       : user.role === Role.BUSINESS_OWNER
         ? '/dashboard/owner'
-        : '/dashboard';
+        : '/dashboard');
     return NextResponse.redirect(new URL(dest, req.nextUrl));
   } catch (err) {
     console.error('Google OAuth callback error:', err);
     return redirectToLogin(req, 'Google sign-in failed. Please try again.');
   }
+}
+
+function sanitizeNext(value: string | null) {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || value.includes('://')) return null;
+  return value;
 }
 
 function redirectToLogin(req: NextRequest, message: string) {

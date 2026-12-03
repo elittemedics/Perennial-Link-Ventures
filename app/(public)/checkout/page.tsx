@@ -59,7 +59,7 @@ export default function CheckoutPage() {
       const response = await fetch('/api/v1/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, items: cart, paymentMethod: method, deliveryMethod, saveDeliveryAddress }) });
       const data = await readApiResponse<{ success?: boolean; error?: string; order?: { id: string; orderNumber: string }; accessCode?: string }>(response);
       if (!response.ok || !data.success || !data.order) {
-        if (response.status === 401) { router.push('/login?next=/checkout'); return; }
+        if (response.status === 401) { router.push('/login?next=%2Fcheckout'); return; }
         throw new Error(data.error || 'Could not place your order.');
       }
       if (method === 'PAY_ON_DELIVERY' && !data.accessCode) { writeCart([]); router.push(`/account/orders?placed=${encodeURIComponent(data.order.orderNumber)}`); return; }
