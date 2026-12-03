@@ -9,12 +9,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const body = await req.json();
 
     const { status, isFeatured, isVerified, rejectionReason } = body;
-    const hasSubaccountCode = Object.prototype.hasOwnProperty.call(body, 'paystackSubaccountCode');
-    const paystackSubaccountCode = typeof body.paystackSubaccountCode === 'string' ? body.paystackSubaccountCode.trim() : null;
-    if (hasSubaccountCode && paystackSubaccountCode && !/^ACCT_[A-Za-z0-9_-]{6,80}$/.test(paystackSubaccountCode)) {
-      return NextResponse.json({ success: false, error: 'Enter a valid Paystack subaccount code.' }, { status: 400 });
-    }
-
     const updated = await db.business.update({
       where: { id },
       data: {
@@ -22,7 +16,6 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         ...(typeof isFeatured === 'boolean' && { isFeatured }),
         ...(typeof isVerified === 'boolean' && { isVerified }),
         ...(rejectionReason && { rejectionReason }),
-        ...(hasSubaccountCode && { paystackSubaccountCode: paystackSubaccountCode || null }),
       },
     });
 

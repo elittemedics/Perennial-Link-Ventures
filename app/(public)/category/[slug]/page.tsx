@@ -28,7 +28,7 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
   const title = `Buy ${category.name} Online — Verified Sellers & Deals | Market PLV`;
   const description =
     category.description ||
-    `Browse and buy ${category.name} online from verified sellers on Market PLV. Message vendors on the platform and pay securely through Paystack.`;
+    `Browse and buy ${category.name} online from sellers on Market PLV. Message vendors on the platform and pay securely through checkout.`;
   const canonicalUrl = `${baseUrl}/category/${category.slug}`;
 
   return {

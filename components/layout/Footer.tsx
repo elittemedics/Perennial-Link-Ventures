@@ -43,7 +43,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
-              A marketplace where buyers order online, pay securely through Paystack, and message vendors on Market PLV.
+              A marketplace where buyers can order online and message vendors on Market PLV.
             </p>
           </div>
 

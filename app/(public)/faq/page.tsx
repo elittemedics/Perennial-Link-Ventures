@@ -7,7 +7,7 @@ import { MessageCircle, ShieldCheck, Truck, Store, CreditCard, HelpCircle } from
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions — Buying & Selling on Market PLV',
   description:
-    'Answers about ordering, Paystack payments, vendor settlement, delivery, returns, and messaging businesses on Market PLV.',
+    'Answers about ordering, seller payouts, delivery, returns, and messaging businesses on Market PLV.',
   alternates: { canonical: '/faq' },
   openGraph: {
     title: 'FAQ — Buying & Selling on Market PLV',
@@ -25,11 +25,11 @@ const FAQS = [
   },
   {
     q: 'How do I buy a product on Market PLV?',
-    a: 'Choose an available product, add it to your cart, enter delivery or pickup details, then complete payment through Paystack. To ask a question before ordering, use the message form on the vendor\'s Market PLV business profile.',
+    a: 'Choose an available product, add it to your cart, enter delivery or pickup details, then pay online or choose cash on delivery or pickup. To ask a question before ordering, use the message form on the vendor\'s Market PLV business profile.',
   },
   {
     q: 'How are payments processed and settled?',
-    a: 'Pay for orders on Market PLV using a card or supported Ghana Mobile Money method through Paystack. Paystack processes the charge and splits settlement to the configured vendor subaccounts. Market PLV does not provide transferable user wallets. A vendor must have an active Paystack subaccount before its products can be purchased through online checkout.',
+    a: 'Online card and supported Ghana Mobile Money payments are processed by our payment provider. After a confirmed online payment, Market PLV initiates a transfer of the vendor’s listed product amount to the bank account or mobile money destination they added. Online checkout totals include marketplace operating costs. Cash orders are paid to the vendor at delivery or pickup and do not include a Market PLV commission. Market PLV does not provide user wallets or user-to-user transfers.',
   },
   {
     q: 'Can I pay a vendor outside Market PLV?',
@@ -41,11 +41,11 @@ const FAQS = [
   },
   {
     q: 'What amount will I pay at checkout?',
-    a: 'Business registration and product listings are free. The product price shown in the marketplace and at checkout is the total product amount payable. Delivery charges, if any, are agreed with the vendor through Market PLV messages and are not included in checkout.',
+    a: 'The full total is shown before you place an order. Online payment totals include marketplace operating costs; cash-on-delivery or pickup orders use the vendor’s listed price. Any delivery charge is agreed with the vendor and is not included in checkout.',
   },
   {
     q: 'How do I sell my products on Market PLV?',
-    a: 'Register an account, create a business profile, and add your products through the vendor dashboard. To receive online order payments, your business must have a Paystack subaccount configured by Market PLV after your vendor onboarding is reviewed. Buyers can message you through your business profile.',
+    a: 'Register as a seller and add a Ghana bank account or mobile money payout destination when prompted. Existing sellers can add one from the seller dashboard. No card number is accepted as a payout destination. Buyers can message you through your business profile.',
   },
   {
     q: 'What delivery options are available?',
@@ -91,7 +91,7 @@ export default function FAQPage() {
               Frequently Asked Questions
             </h1>
             <p className="mt-3 text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">
-              Learn how checkout, Paystack payments, vendor messaging, delivery, and returns work on Market PLV.
+              Learn how checkout, seller payouts, vendor messaging, delivery, and returns work on Market PLV.
             </p>
           </div>
 

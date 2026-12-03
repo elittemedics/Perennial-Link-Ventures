@@ -45,14 +45,14 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">2. Product Postings and Business Listings</h2>
             <p>
-              Vendors are responsible for accurate product descriptions, prices, stock, and delivery information, and for fulfilling accepted orders. Market PLV may review, suspend, or remove listings that are misleading, fraudulent, abusive, unlawful, or infringe intellectual property rights. Vendors must complete our onboarding and have an active Paystack subaccount configured before accepting paid orders.
+              Vendors are responsible for accurate product descriptions, prices, stock, payout details, and delivery information, and for fulfilling accepted orders. Market PLV may review, suspend, or remove listings that are misleading, fraudulent, abusive, unlawful, or infringe intellectual property rights. Sellers must add a supported bank or mobile money payout destination before accepting online payments.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Orders, Payments &amp; Settlement</h2>
             <p>
-              Buyers place orders and pay through Market PLV checkout. Paystack processes the payment and splits settlement to the vendor subaccounts configured for the order. Market PLV does not provide transferable user wallets. The product price shown in the marketplace and at checkout is the total product amount payable. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout. Payment processing and settlement are subject to Paystack&apos;s terms and processing times.
+              Buyers place orders through Market PLV checkout. Paystack processes online payments; after a confirmed payment, Market PLV initiates a transfer of the vendor&apos;s listed product amount to their saved bank or mobile money destination. Transfer timing depends on available settlement funds and payment provider processing. Online checkout totals include marketplace operating costs. Cash orders are paid to the vendor at delivery or pickup and do not include a Market PLV commission. Market PLV does not provide user wallets or user-to-user transfers. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout.
             </p>
           </section>
 

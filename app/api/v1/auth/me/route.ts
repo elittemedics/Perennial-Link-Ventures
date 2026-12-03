@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/better-auth';
+import db from '@/lib/db';
 
 /**
  * GET /api/v1/auth/me
@@ -9,7 +10,9 @@ import { getSessionUser } from '@/lib/auth/better-auth';
 export async function GET() {
   try {
     const user = await getSessionUser();
-    return NextResponse.json({ success: true, user: user ?? null }, { status: 200 });
+    if (!user) return NextResponse.json({ success: true, user: null }, { status: 200 });
+    const preferences = await db.user.findUnique({ where: { id: user.id }, select: { phone: true, defaultDeliveryRecipient: true, defaultDeliveryPhone: true, defaultDeliveryRegion: true, defaultDeliveryDistrict: true, defaultDeliveryTown: true, defaultDeliveryAddress: true } });
+    return NextResponse.json({ success: true, user: { ...user, ...preferences } }, { status: 200 });
   } catch {
     return NextResponse.json({ success: true, user: null }, { status: 200 });
   }

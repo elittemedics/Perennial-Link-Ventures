@@ -60,6 +60,9 @@ export default async function OwnerDashboardPage() {
               <Building2 className="w-4 h-4 text-sea" /> Add Business
             </Button>
           </Link>
+          <Link href="/dashboard/owner/payout">
+            <Button variant="outline" className="gap-2 font-bold">Set payout method</Button>
+          </Link>
         </div>
       </div>
 

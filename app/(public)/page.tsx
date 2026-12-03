@@ -111,7 +111,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-sky-100 max-w-3xl mx-auto font-normal leading-relaxed">
-            Discover products from verified sellers, place orders online, and pay securely through Paystack. Message businesses on Market PLV and track your orders from your account.
+            Discover products from sellers, place orders online, and pay securely on Market PLV. Message businesses and follow your orders from your account.
           </p>
 
         </div>
@@ -162,13 +162,6 @@ export default async function HomePage() {
               </div>
             </form>
 
-            <div>
-              <Link href="/products">
-                <Button variant="outline" className="gap-2 rounded-xl shrink-0 mt-2">
-                  View All Products <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
           </div>
 
           {trendingProducts.length > 0 ? (
@@ -176,6 +169,7 @@ export default async function HomePage() {
               {trendingProducts.map((prod) => <ProductCard key={prod.id} product={toPublicProduct(prod)} />)}
             </div>
           ) : null}
+          <div className="flex justify-center"><Link href="/products"><Button variant="outline" className="gap-2 rounded-xl">View All Products <ArrowRight className="w-4 h-4" /></Button></Link></div>
         </div>
       </section>
 
@@ -219,7 +213,7 @@ export default async function HomePage() {
             <span className="gradient-text">In Front of Buyers Today</span>
           </h2>
           <p className="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
-              Upload your product catalog and receive orders through Market PLV checkout. Business registration is free, and vendor payments are settled through Paystack subaccounts.
+              Reach more buyers with your products and manage customer orders in one place. Business registration is free.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
             <Link href="/register">

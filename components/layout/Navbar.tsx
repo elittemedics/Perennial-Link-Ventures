@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, Package, ShoppingBag, MessageSquare, Truck } from 'lucide-react';
+import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, Package, ShoppingBag, MessageSquare, Truck, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { readApiResponse } from '@/lib/api-client';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,7 @@ import { readCart } from '@/lib/cart';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSellMenuOpen, setIsSellMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const [user, setUser] = useState<{ name: string | null; role: string } | null>(null);
@@ -113,35 +114,15 @@ export default function Navbar() {
             <Link href="/" className="hover:text-gold transition-colors">
               Home
             </Link>
-            <Link href="/products" className="hover:text-gold transition-colors flex items-center gap-1 font-bold text-navy">
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
-              Marketplace
-            </Link>
             <Link href="/listings" className="hover:text-gold transition-colors">
               Businesses
-            </Link>
-            <Link href="/faq" className="hover:text-gold transition-colors">
-              FAQ
             </Link>
           </nav>
 
           {/* Desktop Right Action Buttons */}
           <div className="hidden md:flex items-center gap-2">
             {/* Sell button — always visible on desktop */}
-            <button
-              type="button"
-              onClick={handleSellClick}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-navy text-gold-300 hover:text-gold-200 border border-gold/40 px-4 py-2 text-sm font-black shadow-sm transition-all"
-            >
-              <ShoppingBag className="w-4 h-4 text-gold-400" />
-              Sell
-            </button>
-
-            <Link href={role === 'BUSINESS_OWNER' ? '/dashboard/owner/listings/new' : '/register'}>
-              <Button variant="outline" size="sm" className="gap-1.5 border-navy text-navy font-bold hover:bg-navy hover:text-white whitespace-nowrap">
-                <PlusCircle className="w-4 h-4" /> Add Business
-              </Button>
-            </Link>
+            <div className="relative"><button type="button" onClick={() => setIsSellMenuOpen((open) => !open)} aria-expanded={isSellMenuOpen} className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-navy text-gold-300 hover:text-gold-200 border border-gold/40 px-4 py-2 text-sm font-black shadow-sm transition-all"><ShoppingBag className="w-4 h-4 text-gold-400" />Sell</button>{isSellMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"><Link href={isAuthenticated ? '/dashboard/owner/products#new-product' : '/login?next=/dashboard/owner/products'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Sell a product</Link><Link href={isAuthenticated ? '/dashboard/owner/listings/new' : '/register'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Add a business</Link></div>}</div>
 
             {isAuthenticated ? (
               <div ref={profileMenuRef} className="relative">
@@ -201,6 +182,10 @@ export default function Navbar() {
                       <Link href="/dashboard/owner/orders" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
                         <Package className="w-4 h-4 text-sea" /> Customer Orders
                       </Link>
+                    )}
+
+                    {role === 'BUSINESS_OWNER' && (
+                      <Link href="/dashboard/owner/payout" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"><CreditCard className="w-4 h-4 text-sea" /> Payout method</Link>
                     )}
 
                     {role === 'BUSINESS_OWNER' && (
@@ -281,9 +266,6 @@ export default function Navbar() {
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50">
               Home
             </Link>
-            <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-gold-50 font-bold text-gold-700 flex items-center gap-2">
-              🛍️ Marketplace
-            </Link>
             <Link href="/checkout" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center gap-2"><ShoppingBag className="h-4 w-4" /> Cart {cartCount > 0 ? `(${cartCount})` : ''}</Link>
             <Link href="/listings" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50">
               Browse Businesses
@@ -313,10 +295,8 @@ export default function Navbar() {
                 <button type="button" onClick={handleSellClick} className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 text-sm transition-colors w-full">
                   <ShoppingBag className="w-4 h-4" /> Sell a Product
                 </button>
-                <Link href={role === 'BUSINESS_OWNER' ? '/dashboard/owner/listings/new' : '/register'} onClick={() => setIsMobileMenuOpen(false)}>
-                  <Button variant="outline" className="w-full justify-start gap-2">
-                    <PlusCircle className="w-4 h-4" /> Add Business
-                  </Button>
+                <Link href={role === 'BUSINESS_OWNER' ? '/dashboard/owner/payout' : '/register'} onClick={() => setIsMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full justify-start gap-2"><PlusCircle className="w-4 h-4" /> Add business or payout method</Button>
                 </Link>
                 <Button
                   variant="ghost"
@@ -342,11 +322,6 @@ export default function Navbar() {
                     </Button>
                   </Link>
                 </div>
-                <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                  <Button variant="outline" className="w-full gap-2 border-navy text-navy font-bold hover:bg-navy hover:text-white">
-                    <Package className="w-4 h-4" /> Add Business
-                  </Button>
-                </Link>
               </div>
             )}
           </div>

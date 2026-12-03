@@ -142,6 +142,18 @@ model User {
   twoFactorToken     String?
   twoFactorExpires   DateTime?
   onboardingSeenAt   DateTime?
+  payoutMethod       String?
+  payoutProvider     String?
+  payoutRecipientCode String?
+  payoutAccountName  String?
+  payoutAccountLast4 String?
+  payoutBankName     String?
+  defaultDeliveryRecipient String?
+  defaultDeliveryPhone String?
+  defaultDeliveryRegion String?
+  defaultDeliveryDistrict String?
+  defaultDeliveryTown String?
+  defaultDeliveryAddress String? @db.Text
   deletedAt          DateTime?
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
@@ -172,6 +184,7 @@ model User {
   orders                  CommerceOrder[]
   productReviews          ProductReview[]
   soldOrderItems          CommerceOrderItem[] @relation("ProductSellerOrders")
+  vendorPayouts           CommercePayout[]
 
   @@index([email])
   @@index([role])
@@ -589,12 +602,15 @@ model CommerceOrder {
   deliveryAddress   String        @db.Text
   deliveryCity      String
   deliveryRegion    String?
+  deliveryDistrict  String?
+  deliveryTown      String?
   buyerNote         String?       @db.Text
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
   buyer User                @relation(fields: [buyerId], references: [id], onDelete: Cascade)
   items CommerceOrderItem[]
+  payouts CommercePayout[]
 
   @@index([buyerId, createdAt])
   @@index([status])
@@ -622,6 +638,25 @@ model CommerceOrderItem {
 
   @@index([sellerId, deliveryStatus])
   @@index([productId])
+}
+
+model CommercePayout {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId       String   @db.Uuid
+  sellerId      String   @db.Uuid
+  amount        Float
+  reference     String   @unique
+  status        String   @default("PENDING")
+  transferCode  String?
+  failureReason String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  order         CommerceOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seller        User @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, sellerId])
+  @@index([sellerId, status])
+  @@index([orderId])
 }
 
 model ProductReview {

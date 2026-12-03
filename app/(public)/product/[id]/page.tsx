@@ -486,10 +486,10 @@ export default async function ProductPage(props: ProductPageProps) {
                 </div>
                 <ul className="space-y-1 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Pay online through Paystack checkout.
+                    <span className="text-emerald-600 font-bold">✓</span> Pay online or choose cash on delivery or pickup.
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Vendor shares are settled through Paystack subaccounts.
+                    <span className="text-emerald-600 font-bold">✓</span> Online vendor payouts are sent to their saved payout method after payment confirmation.
                   </li>
                   <li className="flex items-center gap-1.5">
                     <span className="text-emerald-600 font-bold">✓</span> Message the seller on Market PLV with questions.

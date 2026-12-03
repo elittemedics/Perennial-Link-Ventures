@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">1. Who We Are</h2>
             <p>
-              Perennial Link Ventures operates Market PLV, an online marketplace where vendors list products, receive orders, and message buyers through the platform. Paystack processes checkout payments and settlement to configured vendor subaccounts.
+              Perennial Link Ventures operates Market PLV, an online marketplace where vendors list products, receive orders, and message buyers through the platform. Paystack processes online checkout payments and Market PLV uses its transfer services to send confirmed vendor payouts to the bank or mobile money destination vendors provide. We do not store full payout account numbers in the Market PLV database.
             </p>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1 text-xs font-medium">
               <p className="font-bold text-slate-900 mb-1">Our Contact Details:</p>

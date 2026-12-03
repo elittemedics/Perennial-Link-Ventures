@@ -29,7 +29,7 @@ export async function generateMetadata(props: ProductsPageProps): Promise<Metada
 
   if (query && category) {
     title = `Buy ${query} in ${category} Online — Best Prices | Market PLV`;
-    description = `Find and buy ${query} in ${category} from verified sellers on Market PLV. Compare prices, message vendors, and pay securely through Paystack.`;
+    description = `Find and buy ${query} in ${category} from sellers on Market PLV. Compare prices, message vendors, and pay securely through checkout.`;
   } else if (query) {
     title = `Buy ${query} Online — Best Deals & Verified Sellers | Market PLV`;
     description = `Looking for ${query}? Browse authentic listings with real photos and verified seller contacts on Market PLV.`;
