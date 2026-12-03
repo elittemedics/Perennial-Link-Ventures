@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/common/ImageUpload';
-import { Building2, Save, ArrowLeft, MessageCircle, Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Building2, Save, ArrowLeft, Facebook, Instagram, Linkedin } from 'lucide-react';
 import Link from 'next/link';
 import { readApiResponse } from '@/lib/api-client';
 import { DEFAULT_COUNTRY } from '@/lib/countries-data';
@@ -20,7 +20,6 @@ export default function CreateListingPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [phoneDialCode, setPhoneDialCode] = useState(DEFAULT_COUNTRY.phoneCode);
-  const [whatsappDialCode, setWhatsappDialCode] = useState(DEFAULT_COUNTRY.phoneCode);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -28,7 +27,6 @@ export default function CreateListingPage() {
     description: '',
     categoryId: '',
     phone: '',
-    whatsapp: '',
     email: '',
     website: '',
     socialLinks: { facebook: '', instagram: '', linkedin: '' },
@@ -57,9 +55,6 @@ export default function CreateListingPage() {
     const formattedPhone = formData.phone
       ? (formData.phone.startsWith('+') ? formData.phone : `${phoneDialCode}${formData.phone.replace(/^0+/, '')}`)
       : '';
-    const formattedWhatsapp = formData.whatsapp
-      ? (formData.whatsapp.startsWith('+') ? formData.whatsapp : `${whatsappDialCode}${formData.whatsapp.replace(/^0+/, '')}`)
-      : '';
 
     try {
       const res = await fetch('/api/v1/businesses', {
@@ -68,7 +63,6 @@ export default function CreateListingPage() {
         body: JSON.stringify({
           ...formData,
           phone: formattedPhone,
-          whatsapp: formattedWhatsapp,
         }),
       });
 
@@ -156,20 +150,6 @@ export default function CreateListingPage() {
                 </div>
               </div>
 
-              {/* WhatsApp with country dial code */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">WhatsApp Number (optional)</label>
-                <div className="flex gap-2">
-                  <CountrySelect value={whatsappDialCode} mode="dialCode" className="w-40 shrink-0" onChange={(country) => setWhatsappDialCode(country.phoneCode)} />
-                  <input
-                    type="tel"
-                    value={formData.whatsapp}
-                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                    placeholder="0545898775"
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm focus:border-sea focus:outline-none"
-                  />
-                </div>
-              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -229,7 +209,6 @@ export default function CreateListingPage() {
                 <CountrySelect value={formData.countryName} onChange={(country) => {
                   setFormData({ ...formData, countryName: country.name });
                   setPhoneDialCode(country.phoneCode);
-                  setWhatsappDialCode(country.phoneCode);
                 }} />
               </div>
             </div>

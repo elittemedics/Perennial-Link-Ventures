@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import db from '@/lib/db';
 import { getSessionUser } from '@/lib/auth/better-auth';
 import { ProductSchema } from '@/lib/validations';
+import { toPublicProduct } from '@/lib/public-product';
 
 export async function GET(req: NextRequest) {
   try {
@@ -36,8 +37,6 @@ export async function GET(req: NextRequest) {
             id: true,
             name: true,
             slug: true,
-            phone: true,
-            whatsapp: true,
             cityName: true,
             countryName: true,
             isVerified: true,
@@ -47,7 +46,7 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json({ success: true, products });
+    return NextResponse.json({ success: true, products: mine ? products : products.map(toPublicProduct) });
   } catch (error) {
     console.error('Fetch Products Error:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch products' }, { status: 500 });
@@ -89,12 +88,12 @@ export async function POST(req: NextRequest) {
         videoUrl: validated.videoUrl || null,
         quantity: validated.quantity !== undefined ? validated.quantity : null,
         location: validated.location || null,
-        whatsappPhone: validated.whatsappPhone || business?.whatsapp || business?.phone || null,
+        whatsappPhone: null,
         productCategory: validated.productCategory || 'Other categories',
         itemCondition: validated.itemCondition || 'NewCondition',
         hasDelivery: (body.hasDelivery === true) || false,
         deliveryRange: body.deliveryRange || null,
-        deliveryFee: validated.deliveryFee || 0,
+        deliveryFee: 0,
         images: validated.images && validated.images.length > 0 ? {
           create: validated.images.map((url: string, idx: number) => ({
             url,

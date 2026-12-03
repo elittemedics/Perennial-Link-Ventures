@@ -5,14 +5,16 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import db from '@/lib/db';
 import {
-  MapPin, Phone, Building2, Tag, ShieldCheck, Truck,
-  StoreIcon, ChevronRight, ArrowLeft, MessageCircle, Star, ShieldAlert
+  MapPin, Building2, Tag, ShieldCheck, Truck,
+  StoreIcon, ChevronRight, ArrowLeft, Star, ShieldAlert
 } from 'lucide-react';
-import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
+import { formatGHS } from '@/lib/utils';
 import ProductCard from '@/components/products/ProductCard';
 import ProductGalleryViewer from './ProductGalleryViewer';
 import AddToCartButton from '@/components/products/AddToCartButton';
 import ProductReviews from '@/components/products/ProductReviews';
+import { toPublicProduct } from '@/lib/public-product';
+import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,8 +80,8 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
   const title = `Buy ${product.title}${priceStr ? ` — ${priceStr}` : ''} | Market PLV Online Marketplace`;
   const shortDesc = (product.description || '').slice(0, 155);
   const description = shortDesc
-    ? `${shortDesc}… Available from verified seller ${sellerName}. Buy online with fast delivery & WhatsApp contact on Market PLV.`
-    : `Buy ${product.title} at the best price (${priceStr || 'Contact for price'}). Available from ${sellerName} in ${cityName}. Direct seller WhatsApp contact on Market PLV.`;
+    ? `${shortDesc}… Available from verified seller ${sellerName}. Order online with Paystack checkout on Market PLV.`
+    : `Buy ${product.title} (${priceStr || 'contact for price'}) from ${sellerName} in ${cityName}. Pay securely through Market PLV checkout.`;
 
   const imageUrl = product.images?.[0]?.url || product.image || `${baseUrl}/og-image.png`;
 
@@ -124,9 +126,9 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
       // Product OG tags so WhatsApp/Facebook previews show price & stock.
       ...(product.price > 0
         ? {
-            'product:price:amount': String(product.price),
+            'product:price:amount': String(getCustomerPriceDetails(product.price).total),
             'product:price:currency': 'GHS',
-            'og:price:amount': String(product.price),
+            'og:price:amount': String(getCustomerPriceDetails(product.price).total),
             'og:price:currency': 'GHS',
           }
         : {}),
@@ -149,8 +151,6 @@ export default async function ProductPage(props: ProductPageProps) {
         select: {
           name: true,
           slug: true,
-          phone: true,
-          whatsapp: true,
           isVerified: true,
           cityName: true,
           logo: true,
@@ -170,22 +170,12 @@ export default async function ProductPage(props: ProductPageProps) {
       ? [product.image]
       : ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'];
 
-  const sellerPhone =
-    product.whatsappPhone || product.business?.whatsapp || product.business?.phone || '';
-  const formattedPhone = formatWhatsAppNumber(sellerPhone);
-  const priceDisplay = product.price > 0 ? ` (GHS ${product.price.toLocaleString()})` : '';
-  const whatsappMessage = encodeURIComponent(
-    `Hello! I saw "${product.title}"${priceDisplay} on Market PLV and I would like to buy it. Is it still available?`
-  );
-  const whatsappUrl = formattedPhone
-    ? `https://wa.me/${formattedPhone}?text=${whatsappMessage}`
-    : '#';
-
   const discount =
     product.discountPercentage ||
     (product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : null);
+  const customerPrice = getCustomerPriceDetails(product.price);
 
   const brandName = detectBrand(product.title, product.business?.name || 'Market PLV');
 
@@ -201,7 +191,7 @@ export default async function ProductPage(props: ProductPageProps) {
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
         business: {
-          select: { name: true, slug: true, phone: true, whatsapp: true, isVerified: true, cityName: true },
+          select: { name: true, slug: true, isVerified: true, cityName: true },
         },
       },
       orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
@@ -392,13 +382,13 @@ export default async function ProductPage(props: ProductPageProps) {
               </h1>
 
               {/* Price */}
-              <div className="flex items-baseline gap-3">
+              <div className="flex flex-wrap items-baseline gap-3">
                 <span className="text-3xl sm:text-4xl font-black text-slate-950">
-                  {product.price > 0 ? formatGHS(product.price) : 'Contact Seller for Price'}
+                  {product.price > 0 ? formatGHS(customerPrice.total) : 'Message seller for price'}
                 </span>
                 {product.originalPrice && product.originalPrice > product.price && (
                   <span className="text-base font-semibold text-slate-400 line-through">
-                    {formatGHS(product.originalPrice)}
+                    {formatGHS(getCustomerPriceDetails(product.originalPrice).total)}
                   </span>
                 )}
               </div>
@@ -477,51 +467,32 @@ export default async function ProductPage(props: ProductPageProps) {
               {/* Contact CTAs */}
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 {product.price > 0 && <AddToCartButton productId={product.id} className="w-full" />}
-                {formattedPhone ? (
-                  <>
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg transition-all text-sm"
-                    >
-                      <MessageCircle className="w-5 h-5 fill-white text-emerald-600" />
-                      Chat on WhatsApp to Buy
-                    </a>
-                    <a
-                      href={`tel:${sellerPhone}`}
-                      className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl transition-colors text-xs"
-                    >
-                      <Phone className="w-4 h-4 text-slate-600" />
-                      Call Seller ({sellerPhone})
-                    </a>
-                  </>
-                ) : product.business ? (
+                {product.business && (
                   <Link
-                    href={`/business/${product.business.slug}`}
-                    className="w-full flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-md transition-all text-sm"
+                    href={`/business/${product.business.slug}#business-inquiry`}
+                    className="w-full flex items-center justify-center gap-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold py-3 px-4 rounded-xl transition-colors text-sm"
                   >
                     <Building2 className="w-4 h-4" />
-                    Visit Business Storefront to Contact
+                    Message Seller on Market PLV
                   </Link>
-                ) : null}
+                )}
               </div>
 
               {/* Trust & Buyer Protection Box */}
               <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-2 text-xs text-slate-700">
                 <div className="flex items-center gap-1.5 font-bold text-emerald-800">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Market PLV Buyer Protection Guarantee</span>
+                  <span>Secure Market PLV Checkout</span>
                 </div>
                 <ul className="space-y-1 text-[11px] text-slate-600">
                   <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Direct contact with verified vendor — zero middleman markup.
+                    <span className="text-emerald-600 font-bold">✓</span> Pay online through Paystack checkout.
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Inspect item condition before completing payment.
+                    <span className="text-emerald-600 font-bold">✓</span> Vendor shares are settled through Paystack subaccounts.
                   </li>
                   <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Safe doorstep delivery or store pickup options.
+                    <span className="text-emerald-600 font-bold">✓</span> Message the seller on Market PLV with questions.
                   </li>
                 </ul>
               </div>
@@ -544,8 +515,8 @@ export default async function ProductPage(props: ProductPageProps) {
                 </Link>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-3">
-                {relatedProducts.map((rp) => (
-                  <ProductCard key={rp.id} product={rp} />
+                  {relatedProducts.map((rp) => (
+                  <ProductCard key={rp.id} product={toPublicProduct(rp)} />
                 ))}
               </div>
             </section>

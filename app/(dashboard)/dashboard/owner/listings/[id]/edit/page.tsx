@@ -24,7 +24,6 @@ export default function EditListingPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [phoneDialCode, setPhoneDialCode] = useState(DEFAULT_COUNTRY.phoneCode);
-  const [whatsappDialCode, setWhatsappDialCode] = useState(DEFAULT_COUNTRY.phoneCode);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -32,7 +31,6 @@ export default function EditListingPage() {
     description: '',
     categoryId: '',
     phone: '',
-    whatsapp: '',
     email: '',
     website: '',
     socialLinks: { facebook: '', instagram: '', linkedin: '' },
@@ -59,7 +57,6 @@ export default function EditListingPage() {
           description: b.description || '',
           categoryId: b.categoryId || '',
           phone: b.phone || '',
-          whatsapp: b.whatsapp || '',
           email: b.email || '',
           website: b.website || '',
           socialLinks: b.socialLinks || { facebook: '', instagram: '', linkedin: '' },
@@ -72,10 +69,7 @@ export default function EditListingPage() {
         });
 
         const countryMatch = COUNTRIES.find(c => c.name === (b.countryName || 'Ghana'));
-        if (countryMatch) {
-          setPhoneDialCode(countryMatch.phoneCode);
-          setWhatsappDialCode(countryMatch.phoneCode);
-        }
+        if (countryMatch) setPhoneDialCode(countryMatch.phoneCode);
       } else {
         setError('Failed to load business details.');
       }
@@ -98,8 +92,6 @@ export default function EditListingPage() {
     };
 
     const formattedPhone = formatNumber(formData.phone, phoneDialCode);
-    const formattedWhatsapp = formatNumber(formData.whatsapp, whatsappDialCode);
-
     try {
       const res = await fetch(`/api/v1/businesses/${id}`, {
         method: 'PUT',
@@ -107,7 +99,6 @@ export default function EditListingPage() {
         body: JSON.stringify({
           ...formData,
           phone: formattedPhone,
-          whatsapp: formattedWhatsapp,
         }),
       });
 
@@ -202,19 +193,6 @@ export default function EditListingPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">WhatsApp Number (optional)</label>
-                <div className="flex gap-2">
-                  <CountrySelect value={whatsappDialCode} mode="dialCode" className="w-40 shrink-0" onChange={(country) => setWhatsappDialCode(country.phoneCode)} />
-                  <input
-                    type="tel"
-                    value={formData.whatsapp}
-                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                    placeholder="0545898775"
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-sm focus:border-sea focus:outline-none"
-                  />
-                </div>
-              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -273,7 +251,6 @@ export default function EditListingPage() {
                 <CountrySelect value={formData.countryName} onChange={(country) => {
                   setFormData({ ...formData, countryName: country.name });
                   setPhoneDialCode(country.phoneCode);
-                  setWhatsappDialCode(country.phoneCode);
                 }} />
               </div>
             </div>

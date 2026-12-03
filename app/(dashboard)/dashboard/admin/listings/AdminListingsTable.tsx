@@ -16,6 +16,7 @@ export interface BusinessItem {
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   isFeatured: boolean;
   isVerified: boolean;
+  paystackSubaccountCode: string | null;
   cityName: string;
   category: { name: string };
   owner: { name: string | null; email: string };
@@ -27,6 +28,7 @@ export default function AdminListingsTable({ initialListings }: { initialListing
   const [rejectModalId, setRejectModalId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [subaccountDrafts, setSubaccountDrafts] = useState<Record<string, string>>(() => Object.fromEntries(initialListings.map((item) => [item.id, item.paystackSubaccountCode || ''])));
 
   const updateStatus = async (id: string, status: string, rejectionReason?: string) => {
     setIsLoading(true);
@@ -71,6 +73,25 @@ export default function AdminListingsTable({ initialListings }: { initialListing
     }
   };
 
+  const saveSubaccount = async (id: string) => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/admin/listings/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paystackSubaccountCode: subaccountDrafts[id] || '' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not save the Paystack subaccount.');
+      setListings((prev) => prev.map((item) => item.id === id ? { ...item, paystackSubaccountCode: subaccountDrafts[id].trim() || null } : item));
+      router.refresh();
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Could not save the Paystack subaccount.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <>
       <div className="overflow-x-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
@@ -83,6 +104,7 @@ export default function AdminListingsTable({ initialListings }: { initialListing
               <th className="p-4">Location</th>
               <th className="p-4">Status</th>
               <th className="p-4">Flags</th>
+              <th className="p-4">Paystack seller account</th>
               <th className="p-4 text-right">Moderation Actions</th>
             </tr>
           </thead>
@@ -121,6 +143,19 @@ export default function AdminListingsTable({ initialListings }: { initialListing
                       <ShieldCheck className="w-3 h-3" /> Verified
                     </button>
                   </div>
+                </td>
+                <td className="p-4 min-w-64">
+                  <div className="flex gap-2">
+                    <input
+                      aria-label={`Paystack subaccount code for ${b.name}`}
+                      value={subaccountDrafts[b.id] ?? ''}
+                      onChange={(event) => setSubaccountDrafts((prev) => ({ ...prev, [b.id]: event.target.value }))}
+                      placeholder="ACCT_…"
+                      className="w-36 rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
+                    />
+                    <Button size="sm" variant="outline" disabled={isLoading} onClick={() => saveSubaccount(b.id)}>Save</Button>
+                  </div>
+                  <p className="mt-1 text-[10px] text-slate-500">Create this subaccount in Paystack first.</p>
                 </td>
                 <td className="p-4 text-right space-x-2">
                   <Link href={`/business/${b.slug}`} target="_blank">

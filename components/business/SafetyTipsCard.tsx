@@ -47,7 +47,7 @@ export default function SafetyTipsCard({ businessId, businessName }: SafetyTipsC
           </li>
           <li className="flex items-start gap-2">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-            <span>Contact through verified phone or WhatsApp listed directly on their profile.</span>
+            <span>Keep order questions and payment conversations in Market PLV messages.</span>
           </li>
         </ul>
 

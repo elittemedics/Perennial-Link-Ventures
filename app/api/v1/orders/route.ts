@@ -2,14 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import db from '@/lib/db';
 import { getSessionUser } from '@/lib/auth/better-auth';
+import { getMarketplaceFeeMinor, toMinorUnits } from '@/lib/payments/marketplace-pricing';
 
-const methods = ['CARD', 'MOBILE_MONEY', 'PAY_ON_DELIVERY'] as const;
+const methods = ['CARD', 'MOBILE_MONEY'] as const;
 
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ success: false, error: 'Please sign in to view your orders.' }, { status: 401 });
   const orders = await db.commerceOrder.findMany({ where: { buyerId: user.id }, orderBy: { createdAt: 'desc' }, include: { items: { include: { review: true } } } });
-  return NextResponse.json({ success: true, orders });
+  const customerOrders = orders.map((order) => ({
+    ...order,
+    items: order.items.map(({ platformFee, ...item }) => ({
+      ...item,
+      unitPrice: item.unitPrice + platformFee / item.quantity,
+    })),
+  }));
+  return NextResponse.json({ success: true, orders: customerOrders });
 }
 
 export async function POST(req: NextRequest) {
@@ -20,7 +28,7 @@ export async function POST(req: NextRequest) {
     const items = Array.isArray(body.items) ? body.items : [];
     const paymentMethod = methods.includes(body.paymentMethod) ? body.paymentMethod : null;
     if (!paymentMethod || !items.length || items.length > 30) return NextResponse.json({ success: false, error: 'Add products and choose a payment method.' }, { status: 400 });
-    if (paymentMethod !== 'PAY_ON_DELIVERY' && !process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ success: false, error: 'Online payment is not configured yet. Choose Pay on delivery for now.' }, { status: 503 });
+    if (!process.env.PAYSTACK_SECRET_KEY) return NextResponse.json({ success: false, error: 'Online payment is temporarily unavailable. Please try again later.' }, { status: 503 });
     const recipientName = String(body.recipientName || '').trim();
     const recipientPhone = String(body.recipientPhone || '').trim();
     const deliveryAddress = String(body.deliveryAddress || '').trim();
@@ -31,28 +39,42 @@ export async function POST(req: NextRequest) {
     const quantities = new Map<string, number>();
     for (const item of parsed) quantities.set(item.productId, (quantities.get(item.productId) || 0) + item.quantity);
     if ([...quantities.values()].some((quantity) => quantity > 50)) return NextResponse.json({ success: false, error: 'Maximum 50 units per product.' }, { status: 400 });
-    const products = await db.businessProduct.findMany({ where: { id: { in: [...quantities.keys()] }, isAvailable: true }, include: { business: { select: { ownerId: true } } } });
+    const products = await db.businessProduct.findMany({ where: { id: { in: [...quantities.keys()] }, isAvailable: true }, include: { business: { select: { ownerId: true, status: true, isVerified: true, paystackSubaccountCode: true } } } });
     if (products.length !== quantities.size) return NextResponse.json({ success: false, error: 'A product in your cart is no longer available.' }, { status: 409 });
     const rows = products.map((product) => {
       const sellerId = product.ownerId || product.business?.ownerId;
       const quantity = quantities.get(product.id)!;
       if (!sellerId || sellerId === user.id) throw new Error('A product in your cart cannot be purchased from its current seller.');
+      if (!product.business || product.business.ownerId !== sellerId || product.business.status !== 'APPROVED' || !product.business.isVerified || !product.business.paystackSubaccountCode) {
+        throw new Error(`${product.title}'s vendor is not approved and set up to receive secure marketplace payments yet. Please contact support.`);
+      }
       if (product.quantity !== null && product.quantity < quantity) throw new Error(`${product.title} does not have enough stock.`);
       if (product.price <= 0) throw new Error(`${product.title} is inquiry only and cannot be checked out online.`);
       if (product.currency !== 'GHS') throw new Error('Checkout currently supports Ghana cedi listings only.');
       if (body.deliveryMethod !== 'PICKUP' && !product.hasDelivery) throw new Error(`${product.title} is pickup only. Choose pickup or remove it from your cart.`);
-      return { product, sellerId, quantity, deliveryFee: body.deliveryMethod === 'PICKUP' ? 0 : product.deliveryFee };
+      const unitPriceMinor = toMinorUnits(product.price);
+      const sellerAmountMinor = unitPriceMinor * quantity;
+      const platformFeeMinor = getMarketplaceFeeMinor(unitPriceMinor) * quantity;
+      return { product, sellerId, quantity, sellerAmountMinor, platformFeeMinor, deliveryFee: 0 };
     });
-    const amount = rows.reduce((sum, row) => sum + row.product.price * row.quantity + row.deliveryFee, 0);
+    const sellerShares = new Map<string, number>();
+    let platformFeeMinor = 0;
+    for (const row of rows) {
+      const subaccount = row.product.business!.paystackSubaccountCode!;
+      sellerShares.set(subaccount, (sellerShares.get(subaccount) || 0) + row.sellerAmountMinor);
+      platformFeeMinor += row.platformFeeMinor;
+    }
+    const amountMinor = [...sellerShares.values()].reduce((sum, share) => sum + share, 0) + platformFeeMinor;
+    const amount = amountMinor / 100;
     const orderNumber = `PLV-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`;
-    const reference = paymentMethod === 'PAY_ON_DELIVERY' ? null : `plv-${randomUUID().replace(/-/g, '')}`;
+    const reference = `plv-${randomUUID().replace(/-/g, '')}`;
     const order = await db.$transaction(async (tx) => {
       const created = await tx.commerceOrder.create({ data: {
         orderNumber, buyerId: user.id, status: reference ? 'PENDING_PAYMENT' : 'CONFIRMED', paymentMethod,
         deliveryMethod: body.deliveryMethod === 'PICKUP' ? 'PICKUP' : 'DELIVERY', paymentReference: reference,
         amount, currency: 'GHS', recipientName, recipientPhone, deliveryAddress, deliveryCity,
         deliveryRegion: String(body.deliveryRegion || '').trim() || null, buyerNote: String(body.buyerNote || '').trim() || null,
-        items: { create: rows.map(({ product, sellerId, quantity, deliveryFee }) => ({ productId: product.id, sellerId, title: product.title, image: product.image, quantity, unitPrice: product.price, deliveryFee })) },
+        items: { create: rows.map(({ product, sellerId, quantity, platformFeeMinor }) => ({ productId: product.id, sellerId, title: product.title, image: product.image, quantity, unitPrice: product.price, platformFee: platformFeeMinor / 100, deliveryFee: 0 })) },
       }, include: { items: true } });
       for (const { product, quantity } of rows) if (product.quantity !== null) {
         const result = await tx.businessProduct.updateMany({ where: { id: product.id, quantity: { gte: quantity }, isAvailable: true }, data: { quantity: { decrement: quantity }, ...(product.quantity === quantity ? { isAvailable: false } : {}) } });
@@ -60,13 +82,18 @@ export async function POST(req: NextRequest) {
       }
       return created;
     }, { isolationLevel: 'Serializable' });
-    if (!reference) return NextResponse.json({ success: true, order, message: 'Order placed. Pay the seller when your order arrives.' }, { status: 201 });
-
     const baseUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
     const response = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST', headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: user.email, amount: Math.round(amount * 100), currency: 'GHS', reference,
+      body: JSON.stringify({ email: user.email, amount: amountMinor, currency: 'GHS', reference,
         channels: paymentMethod === 'CARD' ? ['card'] : ['mobile_money'], callback_url: `${baseUrl}/checkout/complete?reference=${reference}`,
+        split: {
+          name: orderNumber,
+          type: 'flat',
+          currency: 'GHS',
+          subaccounts: [...sellerShares.entries()].map(([subaccount, share]) => ({ subaccount, share })),
+          bearer_type: 'account',
+        },
         metadata: { order_id: order.id, order_number: orderNumber, buyer_id: user.id } }),
     });
     const gateway = await response.json();
@@ -77,7 +104,7 @@ export async function POST(req: NextRequest) {
       });
       return NextResponse.json({ success: false, error: 'Could not start secure payment. No payment was taken; please try again.' }, { status: 502 });
     }
-    return NextResponse.json({ success: true, order, accessCode: gateway.data.access_code });
+    return NextResponse.json({ success: true, order: { id: order.id, orderNumber: order.orderNumber }, accessCode: gateway.data.access_code });
   } catch (error) {
     console.error('Create order error:', error);
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : 'Could not place this order.' }, { status: 400 });

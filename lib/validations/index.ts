@@ -118,7 +118,6 @@ export const ProductSchema = z.object({
   images: z.array(z.string()).optional().default([]),
   quantity: z.number().optional().nullable(),
   location: z.string().optional().nullable(),
-  whatsappPhone: z.string().min(6, 'Please add a WhatsApp or phone number customers can use.').optional().nullable(),
   productCategory: z.string().default('Other categories'),
   itemCondition: z.enum(['NewCondition', 'UsedCondition', 'RefurbishedCondition', 'DamagedCondition']).default('NewCondition'),
   deliveryFee: z.number().min(0).max(100000).optional().default(0),

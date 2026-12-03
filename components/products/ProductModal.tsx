@@ -4,12 +4,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  X, MessageCircle, Phone, Building2, MapPin, Tag, ShieldCheck,
+  X, MessageCircle, Building2, MapPin, Tag, ShieldCheck,
   ShieldAlert, ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
   Truck, StoreIcon, Send, AlertTriangle, EyeOff, Flag, CheckCircle2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
+import { formatGHS } from '@/lib/utils';
+import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 import AddToCartButton from '@/components/products/AddToCartButton';
 
 export interface ProductModalProps {
@@ -23,7 +24,6 @@ export interface ProductModalProps {
     image?: string | null;
     images?: { id?: string; url: string; sortOrder?: number }[];
     quantity?: number | null;
-    whatsappPhone?: string | null;
     location?: string | null;
     productCategory?: string;
     hasDelivery?: boolean;
@@ -32,14 +32,11 @@ export interface ProductModalProps {
     business: {
       name: string;
       slug: string;
-      phone: string;
-      whatsapp?: string | null;
       isVerified?: boolean;
       cityName?: string;
     } | null;
   } | null;
   onClose: () => void;
-  directContact?: boolean;
 }
 
 type MessageItem = {
@@ -49,7 +46,7 @@ type MessageItem = {
   sender: { id: string; name: string | null; image: string | null };
 };
 
-export default function ProductModal({ product, onClose, directContact = false }: ProductModalProps) {
+export default function ProductModal({ product, onClose }: ProductModalProps) {
   const allImages =
     product?.images && product.images.length > 0
       ? product.images.map((img) => img.url)
@@ -151,21 +148,13 @@ export default function ProductModal({ product, onClose, directContact = false }
   }, [messages]);
 
   if (!product) return null;
+  const customerPrice = getCustomerPriceDetails(product.price);
 
-  const sellerPhone = product.whatsappPhone || product.business?.whatsapp || product.business?.phone;
-  const formattedPhone = formatWhatsAppNumber(sellerPhone);
   const discount =
     product.discountPercentage ||
     (product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : null);
-  const whatsappMessage = encodeURIComponent(
-    `Hi, I am interested in buying "${product.title}" listed on Perennial Link Ventures.`
-  );
-  const whatsappUrl = formattedPhone
-    ? `https://wa.me/${formattedPhone}?text=${whatsappMessage}`
-    : '#';
-
   const handleSave = async () => {
     setSavingLoading(true);
     const res = await fetch(`/api/v1/products/${product.id}/save`, { method: 'POST' });
@@ -333,13 +322,13 @@ export default function ProductModal({ product, onClose, directContact = false }
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{product.title}</h2>
 
           {/* Price */}
-          <div className="flex items-baseline gap-3">
+          <div className="flex flex-wrap items-baseline gap-3">
             <span className="text-2xl font-black text-slate-950">
-              {product.price > 0 ? formatGHS(product.price) : 'Contact Seller for Price'}
+              {product.price > 0 ? formatGHS(customerPrice.total) : 'Message seller for price'}
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
               <span className="text-sm font-semibold text-slate-400 line-through">
-                {formatGHS(product.originalPrice)}
+                {formatGHS(getCustomerPriceDetails(product.originalPrice).total)}
               </span>
             )}
           </div>
@@ -400,54 +389,6 @@ export default function ProductModal({ product, onClose, directContact = false }
           {/* ─── Contact Actions ─── */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
             {product.price > 0 && <AddToCartButton productId={product.id} className="w-full" />}
-            {directContact && formattedPhone ? (
-              <>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 px-4 rounded-xl shadow-lg transition-all text-sm"
-                >
-                  <MessageCircle className="w-5 h-5 fill-white text-emerald-600" />
-                  Chat on WhatsApp with Seller
-                </a>
-                <a
-                  href={`tel:${formattedPhone}`}
-                  className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl transition-colors text-xs"
-                >
-                  <Phone className="w-4 h-4 text-slate-600" />
-                  Call Seller ({sellerPhone})
-                </a>
-              </>
-            ) : product.business ? (
-              <Link
-                href={`/business/${product.business.slug}`}
-                onClick={onClose}
-                className="w-full flex items-center justify-center gap-2 bg-sea hover:bg-sky-600 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all text-sm"
-              >
-                <Building2 className="w-4 h-4" />
-                Visit Business Profile to Contact Seller
-              </Link>
-            ) : formattedPhone ? (
-              <>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3 px-4 rounded-xl shadow-lg transition-all text-sm"
-                >
-                  <MessageCircle className="w-5 h-5 fill-white text-emerald-600" />
-                  Chat on WhatsApp
-                </a>
-                <a
-                  href={`tel:${formattedPhone}`}
-                  className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 px-4 rounded-xl transition-colors text-xs"
-                >
-                  <Phone className="w-4 h-4 text-slate-600" />
-                  Call Seller ({sellerPhone})
-                </a>
-              </>
-            ) : null}
           </div>
 
           {/* ─── Direct Message Panel ─── */}
@@ -519,9 +460,9 @@ export default function ProductModal({ product, onClose, directContact = false }
               Safety & Security Tips
             </p>
             <ul className="space-y-1 text-[10.5px] leading-snug list-disc pl-4 text-amber-900/90 font-medium">
-              <li>Avoid paying in advance before seeing or inspecting the product physically.</li>
-              <li>Meet in a safe, public location (such as a busy market, mall, or landmark) when picking up goods.</li>
-              <li>Carefully inspect the product to confirm its quality and condition before handing over payment.</li>
+              <li>Pay for orders only through Market PLV checkout.</li>
+              <li>Use Market PLV messages to confirm delivery or pickup details with the vendor.</li>
+              <li>Report missing, damaged, or incorrect orders to support with your order number.</li>
               <li>Never share sensitive financial details, OTPs, or passwords with anyone.</li>
             </ul>
           </div>

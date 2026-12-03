@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import ProductCard from '@/components/products/ProductCard';
+import { toPublicProduct } from '@/lib/public-product';
 import { BusinessBrandFallback } from '@/components/common/BusinessBrandFallback';
 import CategoryTabDropdown from '@/components/home/CategoryTabDropdown';
 
@@ -27,7 +28,7 @@ export default async function HomePage() {
         where: { isAvailable: true },
         include: {
           images: { orderBy: { sortOrder: 'asc' } },
-          business: { select: { name: true, slug: true, phone: true, whatsapp: true, isVerified: true, cityName: true } },
+          business: { select: { name: true, slug: true, isVerified: true, cityName: true } },
         },
         orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
         take: 18,
@@ -110,7 +111,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-sky-100 max-w-3xl mx-auto font-normal leading-relaxed">
-            Discover laptops, phones, electronics, fashion, and more from thousands of verified sellers. Contact sellers directly on WhatsApp or phone — inspect before you pay, with no middlemen or commission.
+            Discover products from verified sellers, place orders online, and pay securely through Paystack. Message businesses on Market PLV and track your orders from your account.
           </p>
 
         </div>
@@ -138,7 +139,7 @@ export default async function HomePage() {
               </div>
               <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Latest products</h2>
               <p className="mt-1 text-sm text-slate-500 max-w-2xl">
-                Browse products quickly, then open the business profile to view and contact the seller to buy products.
+                Browse products, message the business on Market PLV, and pay through secure checkout.
               </p>
             </div>
 
@@ -172,7 +173,7 @@ export default async function HomePage() {
 
           {trendingProducts.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-              {trendingProducts.map((prod) => <ProductCard key={prod.id} product={prod} />)}
+              {trendingProducts.map((prod) => <ProductCard key={prod.id} product={toPublicProduct(prod)} />)}
             </div>
           ) : null}
         </div>
@@ -218,7 +219,7 @@ export default async function HomePage() {
             <span className="gradient-text">In Front of Buyers Today</span>
           </h2>
           <p className="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
-            Upload your product catalog, set your WhatsApp number, and start receiving direct customer inquiries — completely free. No monthly fees, no commissions.
+              Upload your product catalog and receive orders through Market PLV checkout. Business registration is free, and vendor payments are settled through Paystack subaccounts.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
             <Link href="/register">

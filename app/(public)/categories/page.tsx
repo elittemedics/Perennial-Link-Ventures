@@ -73,7 +73,7 @@ export default async function CategoriesIndexPage() {
           Browse by Product Category
         </h1>
         <p className="text-slate-500 text-base">
-          Click any category to browse products from verified Ghanaian businesses and contact sellers directly on WhatsApp.
+          Click any category to browse products, message verified businesses on Market PLV, and pay online through checkout.
         </p>
       </div>
 

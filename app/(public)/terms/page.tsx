@@ -24,11 +24,11 @@ export default function TermsPage() {
             </div>
             <div>
               <h1 className="text-3xl font-black text-slate-900 tracking-tight">Terms of Service</h1>
-              <p className="text-xs text-slate-500 font-semibold mt-0.5">Perennial Link Ventures · Last Updated: August 2026</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Perennial Link Ventures · Last Updated: December 3, 2026</p>
             </div>
           </div>
           <p className="text-sm text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
-            Welcome to Perennial Link Ventures. By accessing or using our directory, marketplace, or services, you agree to comply with and be bound by the following Terms of Service.
+              Welcome to Perennial Link Ventures. These terms describe how our marketplace, orders, payment processing, messaging, delivery, and support work.
           </p>
         </div>
 
@@ -45,19 +45,33 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">2. Product Postings and Business Listings</h2>
             <p>
-              Sellers and business owners are solely responsible for their content, products, services, prices, availability, images, and contact information. We reserve the right to review, edit, suspend, or remove listings or products that are misleading, fraudulent, abusive, unlawful, or violate intellectual property rights.
+              Vendors are responsible for accurate product descriptions, prices, stock, and delivery information, and for fulfilling accepted orders. Market PLV may review, suspend, or remove listings that are misleading, fraudulent, abusive, unlawful, or infringe intellectual property rights. Vendors must complete our onboarding and have an active Paystack subaccount configured before accepting paid orders.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Direct Dealings &amp; Communication</h2>
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Orders, Payments &amp; Settlement</h2>
             <p>
-              Buyers and sellers deal directly with one another via WhatsApp, phone, or email. Perennial Link Ventures is not a party to any contract, sale, payment, delivery, warranty, or dispute between users. Always verify sellers and products before making payments.
+              Buyers place orders and pay through Market PLV checkout. Paystack processes the payment and splits settlement to the vendor subaccounts configured for the order. Market PLV does not provide transferable user wallets. The product price shown in the marketplace and at checkout is the total product amount payable. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout. Payment processing and settlement are subject to Paystack&apos;s terms and processing times.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">4. Contact Information</h2>
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">4. Messaging &amp; Order Issues</h2>
+            <p>
+              Buyers and vendors can communicate through Market PLV&apos;s messaging and inquiry features. Keep order questions and payment arrangements on the platform. Contact Market PLV support with your order number to report non-delivery, an incorrect or damaged item, a cancellation request, or another dispute. We review reports and may coordinate with the vendor. Where a refund is approved, it is returned through Paystack to the original payment method, subject to provider processing times. See our <Link href="/returns" className="text-sea underline">Returns &amp; Refunds Policy</Link> for details.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">5. Vendor Policies</h2>
+            <p>
+              Use of the marketplace is also subject to our <Link href="/acceptable-use" className="text-sea underline">Acceptable Use Policy</Link> and <Link href="/shipping" className="text-sea underline">Shipping Policy</Link>.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">6. Contact Information</h2>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1 text-xs font-medium">
               <p className="font-bold text-slate-900 mb-1">Perennial Link Ventures</p>
               <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-sea shrink-0" /> Tuba/Weija, Greater Accra, Ghana</p>

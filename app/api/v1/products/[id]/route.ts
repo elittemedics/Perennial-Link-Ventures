@@ -70,6 +70,7 @@ export async function PUT(
     const updateData: any = Object.fromEntries(
       Object.entries(validated).filter(([key, value]) => value !== undefined && key !== 'images')
     );
+    updateData.whatsappPhone = null;
 
     if (Array.isArray(validated.images)) {
       // Recreate product images relation
@@ -90,6 +91,7 @@ export async function PUT(
     // Delivery fields (not part of ProductSchema, passed directly)
     if (body.hasDelivery !== undefined) updateData.hasDelivery = Boolean(body.hasDelivery);
     if (body.deliveryRange !== undefined) updateData.deliveryRange = body.deliveryRange || null;
+    updateData.deliveryFee = 0;
 
     const updated = await db.businessProduct.update({
       where: { id },

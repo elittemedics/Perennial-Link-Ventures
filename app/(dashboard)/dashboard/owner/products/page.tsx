@@ -17,7 +17,6 @@ interface Business {
   name: string;
   cityName: string;
   phone: string;
-  whatsapp?: string | null;
 }
 
 interface Product {
@@ -35,7 +34,6 @@ interface Product {
   itemCondition?: string;
   viewCount?: number;
   createdAt: string;
-  whatsappPhone?: string | null;
   business: { name: string } | null;
 }
 
@@ -77,13 +75,11 @@ export default function OwnerProductsPage() {
     price: '',
     quantity: '',
     location: '',
-    whatsappPhone: '',
     productCategory: 'Other categories',
     itemCondition: 'NewCondition',
     image: null as string | null,
     images: [] as string[],
     videoUrl: null as string | null,
-    deliveryFee: '',
   });
 
   const [formData, setFormData] = useState({
@@ -94,7 +90,6 @@ export default function OwnerProductsPage() {
     originalPrice: '',
     quantity: '',
     location: '',
-    whatsappPhone: '',
     productCategory: 'Other categories',
     itemCondition: 'NewCondition',
     image: null as string | null,
@@ -102,7 +97,6 @@ export default function OwnerProductsPage() {
     hasDelivery: false,
     deliveryRange: '',
     videoUrl: null as string | null,
-    deliveryFee: '',
   });
 
   const fetchData = async () => {
@@ -157,7 +151,6 @@ export default function OwnerProductsPage() {
         originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
         quantity: formData.quantity ? parseInt(formData.quantity, 10) : undefined,
         location: formData.location || undefined,
-        whatsappPhone: formData.whatsappPhone || undefined,
         productCategory: formData.productCategory,
         itemCondition: formData.itemCondition,
         image: formData.images.length > 0 ? formData.images[0] : formData.image || undefined,
@@ -165,7 +158,7 @@ export default function OwnerProductsPage() {
         videoUrl: formData.videoUrl || undefined,
         hasDelivery: formData.hasDelivery,
         deliveryRange: formData.deliveryRange || undefined,
-        deliveryFee: Number(formData.deliveryFee) || 0,
+        deliveryFee: 0,
       };
 
       const res = await fetch('/api/v1/products', {
@@ -189,13 +182,11 @@ export default function OwnerProductsPage() {
         originalPrice: '',
         quantity: '',
         location: '',
-        whatsappPhone: '',
         image: null,
         images: [],
         hasDelivery: false,
         deliveryRange: '',
         videoUrl: null,
-        deliveryFee: '',
         itemCondition: 'NewCondition',
       }));
 
@@ -234,13 +225,11 @@ export default function OwnerProductsPage() {
       price: product.price ? String(product.price) : '',
       quantity: product.quantity === null || product.quantity === undefined ? '' : String(product.quantity),
       location: product.location || '',
-      whatsappPhone: product.whatsappPhone || '',
       productCategory: product.productCategory,
       itemCondition: product.itemCondition || 'NewCondition',
       image: product.image || null,
       images: existingImages,
       videoUrl: product.videoUrl || null,
-      deliveryFee: product.deliveryFee ? String(product.deliveryFee) : '',
     });
   };
 
@@ -258,13 +247,12 @@ export default function OwnerProductsPage() {
           price: editDraft.price ? Number(editDraft.price) : 0,
           quantity: editDraft.quantity ? Number(editDraft.quantity) : null,
           location: editDraft.location || null,
-          whatsappPhone: editDraft.whatsappPhone || null,
           productCategory: editDraft.productCategory,
           itemCondition: editDraft.itemCondition,
           image: editDraft.images.length > 0 ? editDraft.images[0] : null,
           images: editDraft.images,
           videoUrl: editDraft.videoUrl,
-          deliveryFee: Number(editDraft.deliveryFee) || 0,
+          deliveryFee: 0,
         }),
       });
       const data = await readApiResponse<{ success?: boolean; error?: string; product?: Product }>(response);
@@ -329,7 +317,7 @@ export default function OwnerProductsPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-500">Choose your business if you have one. Otherwise, customers will use the contact number below.</p>
+                <p className="mt-1 text-[11px] text-slate-500">Products are sold and paid for through Market PLV checkout.</p>
               </div>
 
               <Input
@@ -340,17 +328,6 @@ export default function OwnerProductsPage() {
                 placeholder="e.g. Organic Palm Oil 5L"
               />
 
-              <Input
-                label="WhatsApp or Phone Number"
-                required
-                type="tel"
-                value={formData.whatsappPhone}
-                onChange={(e) => setFormData({ ...formData, whatsappPhone: e.target.value })}
-                placeholder="e.g. 0594772823"
-                helperText="Customers will use this number to contact you."
-                className="sm:col-span-2"
-              />
-
               <div className="grid grid-cols-2 gap-3 sm:col-span-2">
                 <Input
                   label="Price (GHS, optional)"
@@ -359,6 +336,7 @@ export default function OwnerProductsPage() {
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                   placeholder="150.00"
+                  helperText="Enter your listed price. Buyers are shown this price plus the 5% marketplace fee."
                 />
                 <Input
                   label="Original Price (optional)"
@@ -446,7 +424,7 @@ export default function OwnerProductsPage() {
                 {formData.hasDelivery && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Input label="Delivery range / area" value={formData.deliveryRange} onChange={(e) => setFormData({ ...formData, deliveryRange: e.target.value })} placeholder="e.g. Nationwide, Accra only, Within 20km" helperText="Let buyers know where you deliver." />
-                    <Input label="Delivery fee (GHS)" type="number" min="0" step="0.01" value={formData.deliveryFee} onChange={(e) => setFormData({ ...formData, deliveryFee: e.target.value })} placeholder="0.00" helperText="Added to checkout when delivery is selected." />
+                    <p className="text-xs text-slate-500 sm:col-span-2">Agree on delivery timing and any delivery charge with the buyer through Market PLV messages. Delivery charges are not collected at checkout.</p>
                   </div>
                 )}
               </div>
@@ -500,12 +478,11 @@ export default function OwnerProductsPage() {
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="Price (optional)" type="number" step="0.01" value={editDraft.price} onChange={(e) => setEditDraft({ ...editDraft, price: e.target.value })} />
+                  <Input label="Price (optional)" type="number" step="0.01" value={editDraft.price} onChange={(e) => setEditDraft({ ...editDraft, price: e.target.value })} helperText="Enter your listed price. Buyers are shown this price plus the 5% marketplace fee." />
                   <Input label="Quantity (optional)" type="number" value={editDraft.quantity} onChange={(e) => setEditDraft({ ...editDraft, quantity: e.target.value })} />
                 </div>
                 <Input label="Location (optional)" value={editDraft.location} onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })} />
-                <Input label="Delivery fee (GHS)" type="number" min="0" step="0.01" value={editDraft.deliveryFee} onChange={(e) => setEditDraft({ ...editDraft, deliveryFee: e.target.value })} helperText="Set 0 if delivery is free or the fee is arranged with the buyer." />
-                <Input label="WhatsApp or phone number" type="tel" value={editDraft.whatsappPhone} onChange={(e) => setEditDraft({ ...editDraft, whatsappPhone: e.target.value })} />
+                <p className="text-xs text-slate-500">Agree on delivery timing and any delivery charge with the buyer through Market PLV messages. Delivery charges are not collected at checkout.</p>
                 <Textarea label="Description (optional)" rows={3} value={editDraft.description} onChange={(e) => setEditDraft({ ...editDraft, description: e.target.value })} />
                 <MultiImageUpload
                   label="Product Images (Up to 4)"

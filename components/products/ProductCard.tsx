@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
-import { Building2, Eye, Images, Bookmark, BookmarkCheck, Truck, StoreIcon, MessageCircle } from 'lucide-react';
+import { formatGHS } from '@/lib/utils';
+import { Building2, Eye, Images, Bookmark, BookmarkCheck, Truck, StoreIcon } from 'lucide-react';
 import ProductModal from '@/components/products/ProductModal';
+import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 
 export interface ProductItemProps {
   product: {
@@ -18,7 +19,6 @@ export interface ProductItemProps {
     image?: string | null;
     images?: { id?: string; url: string; sortOrder?: number }[];
     quantity?: number | null;
-    whatsappPhone?: string | null;
     location?: string | null;
     productCategory?: string;
     hasDelivery?: boolean;
@@ -26,17 +26,14 @@ export interface ProductItemProps {
     business: {
       name: string;
       slug: string;
-      phone: string;
-      whatsapp?: string | null;
       isVerified?: boolean;
       cityName?: string;
     } | null;
   };
-  directContact?: boolean;
   hideBusinessInfo?: boolean;
 }
 
-export default function ProductCard({ product, directContact = false, hideBusinessInfo = false }: ProductItemProps) {
+export default function ProductCard({ product, hideBusinessInfo = false }: ProductItemProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savingLoading, setSavingLoading] = useState(false);
@@ -76,16 +73,7 @@ export default function ProductCard({ product, directContact = false, hideBusine
   };
 
   const imageCount = product.images && product.images.length > 0 ? product.images.length : (product.image ? 1 : 0);
-
-  const sellerPhone = product.whatsappPhone || product.business?.whatsapp || product.business?.phone;
-  const formattedPhone = formatWhatsAppNumber(sellerPhone);
-  const whatsappMessage = encodeURIComponent(
-    `Hi, I am interested in buying "${product.title}" listed on Perennial Link Ventures.`
-  );
-  const whatsappUrl = formattedPhone
-    ? `https://wa.me/${formattedPhone}?text=${whatsappMessage}`
-    : '#';
-
+  const customerPrice = getCustomerPriceDetails(product.price);
 
   return (
     <>
@@ -190,39 +178,22 @@ export default function ProductCard({ product, directContact = false, hideBusine
           <div className="mt-auto pt-1 flex items-baseline justify-between">
             <div>
               <p className="text-sm font-black text-slate-900">
-                {product.price > 0 ? formatGHS(product.price) : 'Contact for price'}
+                {product.price > 0 ? formatGHS(customerPrice.total) : 'Contact for price'}
               </p>
               {product.originalPrice && product.originalPrice > product.price && (
-                <p className="text-[10px] text-slate-400 line-through">{formatGHS(product.originalPrice)}</p>
+                <p className="text-[10px] text-slate-400 line-through">{formatGHS(getCustomerPriceDetails(product.originalPrice).total)}</p>
               )}
             </div>
           </div>
 
-          {/* Action CTAs: Quick WhatsApp + Direct View & Buy link */}
+          {/* Keep browsing, questions, and checkout on Market PLV. */}
           <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5">
-            {whatsappUrl !== '#' && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  trackView();
-                }}
-                className="flex-1 flex items-center justify-center gap-1 text-[11px] font-bold text-white bg-emerald-600 rounded-xl py-2 px-2 hover:bg-emerald-500 transition-colors shadow-2xs"
-                title="Chat directly on WhatsApp with seller"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            )}
             <Link
               href={`/product/${product.id}`}
               onClick={trackView}
-              className="flex-1 flex items-center justify-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-sea hover:text-white rounded-xl py-2 px-2 transition-colors shadow-2xs"
+              className="flex-1 flex items-center justify-center gap-1 text-[11px] font-bold text-white bg-sea hover:bg-sky-600 rounded-xl py-2 px-2 transition-colors shadow-2xs"
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Details</span>
+              <span>View &amp; Buy</span>
             </Link>
           </div>
         </div>
@@ -232,7 +203,6 @@ export default function ProductCard({ product, directContact = false, hideBusine
       {isModalOpen && (
         <ProductModal
           product={product}
-          directContact={directContact}
           onClose={() => setIsModalOpen(false)}
         />
       )}

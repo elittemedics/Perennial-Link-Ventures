@@ -3,6 +3,7 @@ import Link from 'next/link';
 import db from '@/lib/db';
 import { Search, Building2, Package, MapPin, Phone, Star, ShieldCheck, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/products/ProductCard';
+import { toPublicProduct } from '@/lib/public-product';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { BusinessBrandFallback } from '@/components/common/BusinessBrandFallback';
@@ -46,7 +47,7 @@ export default async function SearchPage(props: SearchPageProps) {
           include: {
             images: { orderBy: { sortOrder: 'asc' } },
             business: {
-              select: { name: true, slug: true, phone: true, whatsapp: true, isVerified: true, cityName: true },
+              select: { name: true, slug: true, isVerified: true, cityName: true },
             },
           },
           orderBy: { createdAt: 'desc' },
@@ -157,7 +158,7 @@ export default async function SearchPage(props: SearchPageProps) {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {products.map((prod) => (
-                  <ProductCard key={prod.id} product={prod} />
+                  <ProductCard key={prod.id} product={toPublicProduct(prod)} />
                 ))}
               </div>
             </div>

@@ -24,15 +24,15 @@ export default function PrivacyPage() {
             </div>
             <div>
               <h1 className="text-3xl font-black text-slate-900 tracking-tight">Privacy Policy</h1>
-              <p className="text-xs text-slate-500 font-semibold mt-0.5">Perennial Link Ventures · Last Updated: August 2026</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">Perennial Link Ventures · Last Updated: December 3, 2026</p>
             </div>
           </div>
           <p className="text-sm text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
-            Perennial Link Ventures (&quot;Perennial Link Ventures&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) operates an online business directory and marketplace that helps customers discover businesses, products, and services and communicate directly with businesses and service providers.
+            Perennial Link Ventures (&quot;Perennial Link Ventures&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) operates an online marketplace where customers can browse products, place orders, pay through Paystack, and message vendors on the platform.
             This Privacy Policy explains what personal information we collect, how we use it, when we may share it, how we protect it, and the choices and rights available to you.
           </p>
           <p className="text-xs font-bold text-slate-700 bg-sky-50 border border-sky-100 p-3 rounded-xl">
-            By using our website, creating an account, submitting a business listing, contacting a business, or otherwise using our services, you acknowledge the practices described in this Privacy Policy.
+            By using our website, creating an account, submitting a business listing, placing an order, or otherwise using our services, you acknowledge the practices described in this Privacy Policy.
           </p>
         </div>
 
@@ -43,8 +43,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">1. Who We Are</h2>
             <p>
-              Perennial Link Ventures is the operator of the Perennial Link Ventures online business directory and marketplace.
-              Our website allows businesses and service providers to create listings and upload information about their businesses, products, and services. Customers and visitors can browse listings and contact businesses directly.
+              Perennial Link Ventures operates Market PLV, an online marketplace where vendors list products, receive orders, and message buyers through the platform. Paystack processes checkout payments and settlement to configured vendor subaccounts.
             </p>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1 text-xs font-medium">
               <p className="font-bold text-slate-900 mb-1">Our Contact Details:</p>
@@ -78,7 +77,7 @@ export default function PrivacyPage() {
                 <p className="text-xs text-slate-600 mt-1">If you register or operate a business listing, we may collect information such as:</p>
                 <ul className="list-disc pl-5 text-xs text-slate-600 space-y-1 mt-1">
                   <li>Business name, description, category, and location</li>
-                  <li>Business telephone number, WhatsApp contact info, and business email address</li>
+                  <li>Business contact details supplied for vendor onboarding and support</li>
                   <li>Products and services offered, including names, descriptions, prices, and images</li>
                   <li>Business logo and other uploaded images</li>
                   <li>Other information you choose to publish through your listing</li>
@@ -92,19 +91,24 @@ export default function PrivacyPage() {
                 <h3 className="font-bold text-slate-900 text-sm">C. Communications and Inquiries</h3>
                 <p className="text-xs text-slate-600">
                   If you contact us, submit an inquiry, report a listing, submit a review, or communicate with a business through functionality provided by our platform, we may collect the information contained in that communication.
-                  Where our website directs you to contact a business through WhatsApp, telephone, email, or another external communication service, that communication may also be subject to the privacy policy of the relevant service provider.
+                  Messages sent through Market PLV are stored with the related business or order so buyers and vendors can review their conversation.
                 </p>
               </div>
 
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">D. Technical Information</h3>
+                <h3 className="font-bold text-slate-900 text-sm">D. Orders and Payments</h3>
+                <p className="text-xs text-slate-600">When you place an order, we process order items, amount, delivery or pickup details, and order status so the vendor can fulfill it. Paystack processes payment information and transaction details. We store payment references and status information but do not store full card details.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm">E. Technical Information</h3>
                 <p className="text-xs text-slate-600">
                   When you visit our website, certain technical information may be automatically collected, such as IP address, browser type and version, device type, operating system, date and time of access, pages visited, referring pages, general usage, and security diagnostic data.
                 </p>
               </div>
 
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">E. Cookies and Similar Technologies</h3>
+                <h3 className="font-bold text-slate-900 text-sm">F. Cookies and Similar Technologies</h3>
                 <p className="text-xs text-slate-600">
                   We use cookies and similar technologies to keep the website functioning properly, remember preferences, maintain sessions, improve performance, understand usage, and detect security abuse. You can control cookies through your browser settings.
                 </p>
@@ -120,7 +124,8 @@ export default function PrivacyPage() {
               <li>Create and manage user accounts</li>
               <li>Provide our directory and marketplace services</li>
               <li>Publish and manage business listings, products, and service profiles</li>
-              <li>Enable customers to contact businesses directly via WhatsApp or phone</li>
+              <li>Process orders, route vendor payment shares through Paystack, and support fulfillment</li>
+              <li>Provide in-platform messaging between buyers and vendors</li>
               <li>Respond to inquiries and support requests</li>
               <li>Verify or review business information where appropriate</li>
               <li>Prevent fraud, abuse, spam, and other harmful activity</li>
@@ -134,15 +139,15 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">4. Public Business Listings</h2>
             <p>
               Businesses should understand that information deliberately submitted for publication in a public listing may be accessible to members of the public.
-              This includes business names, descriptions, telephone numbers, WhatsApp contact info, locations, product catalog items, prices, and uploaded photos. Business owners should avoid publishing sensitive personal information that they do not want publicly accessible.
+              This includes business names, descriptions, locations, product catalog items, prices, and uploaded photos. Business contact and payout onboarding information is used to operate the service and is not shown as a buyer-facing contact method.
             </p>
           </section>
 
           {/* Section 5 */}
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">5. Direct Communication With Businesses</h2>
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">5. In-Platform Messaging</h2>
             <p>
-              Perennial Link Ventures is designed to connect customers directly with businesses. When you choose to contact a business through WhatsApp, telephone, email, or another external communication channel, the information you provide may be received directly by that business and processed according to its own practices. Perennial Link Ventures does not control how an independent business handles information you voluntarily provide directly to that business.
+              Messages sent through Market PLV are visible to the buyer and vendor involved and may be reviewed when needed to investigate reports, support order fulfillment, or resolve disputes. We share order and delivery information with the vendor responsible for fulfilling that order.
             </p>
           </section>
 
@@ -151,7 +156,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">6. Sharing of Personal Information</h2>
             <p><strong>We do not sell personal information.</strong> We may disclose information where reasonably necessary:</p>
             <ul className="list-disc pl-5 text-xs text-slate-600 space-y-1">
-              <li>To service providers that help us operate, maintain, secure, or improve the platform</li>
+              <li>To service providers that help us operate, maintain, secure, or improve the platform, including Paystack for payment processing and settlement</li>
               <li>To technology, hosting, storage, analytics, communications, or security providers</li>
               <li>Where you have chosen to publish the information publicly</li>
               <li>To investigate fraud, security incidents, or violations of our Terms</li>

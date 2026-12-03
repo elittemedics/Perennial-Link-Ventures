@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: '%s | Market PLV',
   },
   description:
-    'Discover, buy, and sell laptops, phones, electronics, fashion, home appliances, vehicles, and services globally and across Ghana. Contact verified sellers directly via WhatsApp or phone on Market PLV. Best prices, fast delivery, and buyer protection.',
+    'Discover, buy, and sell products and services in Ghana. Place orders and pay through Market PLV with Paystack checkout, message vendors on the platform, and follow delivery updates from your account.',
   keywords: [
     // Brand
     'Market PLV',
@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     'fashion online store',
     'verified sellers marketplace',
     'wholesale and retail suppliers',
-    'direct contact sellers',
+    'secure marketplace payments',
     // Regional & Local High-Ranking Keywords
     'online shopping Ghana',
     'buy products Ghana online',
     'Accra marketplace',
     'Ghana business directory and marketplace',
-    'WhatsApp shopping contact',
+    'Paystack online marketplace checkout',
     'verified companies Ghana',
     'best price in Ghana',
   ],
@@ -140,13 +140,13 @@ export default function RootLayout({
     name: 'Market PLV',
     url: appUrl,
     description:
-      'Premier global and regional online marketplace connecting buyers directly with verified sellers for electronics, laptops, phones, fashion, home goods, and services.',
+      'Online marketplace connecting buyers with verified businesses for electronics, laptops, phones, fashion, home goods, and services, with on-platform messaging and secure checkout.',
     logo: `${appUrl}/icon.png`,
     image: `${appUrl}/og-image.png`,
     telephone: '+233594772823',
     email: 'info@market-plv.com',
     currenciesAccepted: 'GHS, USD, EUR, GBP',
-    paymentAccepted: 'Cash on Delivery, Mobile Money, Bank Transfer, Card',
+    paymentAccepted: 'Mobile Money, Card',
     priceRange: '$$',
     areaServed: [
       { '@type': 'Country', name: 'Ghana' },

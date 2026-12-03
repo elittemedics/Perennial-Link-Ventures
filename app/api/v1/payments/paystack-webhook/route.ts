@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import db from '@/lib/db';
+import { paystackSplitMatches } from '@/lib/payments/paystack-split';
 
 export async function POST(req: NextRequest) {
   const secret = process.env.PAYSTACK_SECRET_KEY;
@@ -13,9 +14,11 @@ export async function POST(req: NextRequest) {
   try {
     const event = JSON.parse(raw);
     if (event.event === 'charge.success' && event.data?.reference) {
-      const order = await db.commerceOrder.findUnique({ where: { paymentReference: event.data.reference } });
-      if (order && event.data.status === 'success' && event.data.currency === 'GHS' && Number(event.data.amount) === Math.round(order.amount * 100)) {
+      const order = await db.commerceOrder.findUnique({ where: { paymentReference: event.data.reference }, include: { items: { include: { product: { include: { business: { select: { paystackSubaccountCode: true } } } } } } } });
+      if (order && event.data.status === 'success' && event.data.currency === 'GHS' && Number(event.data.amount) === Math.round(order.amount * 100) && paystackSplitMatches(order.items, event.data)) {
         await db.commerceOrder.updateMany({ where: { id: order.id, status: 'PENDING_PAYMENT', paymentStatus: 'PENDING' }, data: { paymentStatus: 'COMPLETED', status: 'CONFIRMED' } });
+      } else if (order && event.data.status === 'success') {
+        console.error('Paystack charge succeeded but order amount or vendor split did not match.', { orderNumber: order.orderNumber, reference: event.data.reference });
       }
     }
     return NextResponse.json({ received: true });

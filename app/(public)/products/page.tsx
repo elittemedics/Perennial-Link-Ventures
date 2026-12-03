@@ -3,6 +3,7 @@ import Link from 'next/link';
 import db from '@/lib/db';
 import { Search, ShoppingBag, Package, Phone, Sparkles } from 'lucide-react';
 import ProductCard from '@/components/products/ProductCard';
+import { toPublicProduct } from '@/lib/public-product';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { Metadata } from 'next';
@@ -28,7 +29,7 @@ export async function generateMetadata(props: ProductsPageProps): Promise<Metada
 
   if (query && category) {
     title = `Buy ${query} in ${category} Online — Best Prices | Market PLV`;
-    description = `Find and buy ${query} in ${category} from verified sellers on Market PLV. Compare prices, chat on WhatsApp, and enjoy secure delivery.`;
+    description = `Find and buy ${query} in ${category} from verified sellers on Market PLV. Compare prices, message vendors, and pay securely through Paystack.`;
   } else if (query) {
     title = `Buy ${query} Online — Best Deals & Verified Sellers | Market PLV`;
     description = `Looking for ${query}? Browse authentic listings with real photos and verified seller contacts on Market PLV.`;
@@ -118,7 +119,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
         business: {
-          select: { name: true, slug: true, phone: true, whatsapp: true, isVerified: true, cityName: true },
+          select: { name: true, slug: true, isVerified: true, cityName: true },
         },
       },
       orderBy,
@@ -174,7 +175,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
             <Badge className="bg-emerald-600 text-white border-none px-3 py-1">Market PLV Verified Marketplace</Badge>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Browse Products & Direct Deals</h1>
             <p className="text-slate-300 text-xs sm:text-sm">
-              Connect directly with verified sellers via WhatsApp or phone. Secure deals and fast delivery.
+              Browse verified vendors, message them on Market PLV, and pay through secure checkout.
             </p>
           </div>
 
@@ -257,7 +258,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {products.map((prod) => (
-              <ProductCard key={prod.id} product={prod} />
+              <ProductCard key={prod.id} product={toPublicProduct(prod)} />
             ))}
           </div>
         )}

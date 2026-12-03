@@ -5,6 +5,7 @@ import { BusinessListingSchema } from '@/lib/validations';
 import { getSessionUser } from '@/lib/auth/better-auth';
 import { Role } from '@prisma/client';
 import { BusinessStatus } from '@prisma/client';
+import { toPublicBusiness } from '@/lib/public-product';
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const ua = req.headers.get('user-agent') || undefined;
     BusinessRepository.incrementView(business.id, ip, ua).catch(() => null);
 
-    return NextResponse.json({ success: true, business });
+    return NextResponse.json({ success: true, business: toPublicBusiness(business) });
   } catch (error) {
     console.error('Get Business Detail Error:', error);
     return NextResponse.json({ success: false, error: 'Failed to retrieve business details' }, { status: 500 });
@@ -70,6 +71,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const updateData = Object.fromEntries(
       Object.entries(validated).filter(([, v]) => v !== null && v !== undefined)
     );
+    // Legacy contact fields are no longer used for buyer-vendor communication.
+    updateData.whatsapp = null;
 
     const updated = await BusinessRepository.update(id, updateData as Parameters<typeof BusinessRepository.update>[1]);
 

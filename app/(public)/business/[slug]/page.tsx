@@ -6,31 +6,25 @@ import type { Metadata } from 'next';
 import db from '@/lib/db';
 import {
   MapPin,
-  Phone,
-  Mail,
-  Globe,
   Star,
   ShieldCheck,
   Clock,
   Building2,
   Package,
   MessageSquare,
-  MessageCircle,
-  Facebook,
-  Instagram,
-  Linkedin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { BusinessBrandFallback } from '@/components/common/BusinessBrandFallback';
 import { Card } from '@/components/ui/card';
-import { formatDate, formatWhatsAppNumber } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import ClientInquiryForm from './ClientInquiryForm';
 import ClientReviewForm from './ClientReviewForm';
 import ProductCard from '@/components/products/ProductCard';
 import FollowBusinessButton from '@/components/business/FollowBusinessButton';
 import SafetyTipsCard from '@/components/business/SafetyTipsCard';
 import OwnerMessagesSection from '@/components/business/OwnerMessagesSection';
+import { toPublicProduct } from '@/lib/public-product';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,8 +63,7 @@ export async function generateMetadata(props: BusinessPageProps): Promise<Metada
       `${business.name} ${business.cityName}`,
       `${business.category?.name ?? ''} Ghana`,
       `${business.category?.name ?? ''} ${business.cityName}`,
-      `${business.name} contact`,
-      `${business.name} WhatsApp`,
+      `${business.name} products`,
       `businesses in ${business.cityName} Ghana`,
     ].filter(Boolean),
     alternates: { canonical: canonicalUrl },
@@ -105,7 +98,6 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
           include: { images: { orderBy: { sortOrder: 'asc' } } },
         },
         services: true,
-        socialLinks: true,
         gallery: true,
         followers: true,
         reviews: {
@@ -138,8 +130,6 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
     name: business.name,
     description: business.description,
     image: business.coverImage || business.logo,
-    telephone: business.phone,
-    email: business.email,
     url: business.website || `${baseUrl}/business/${business.slug}`,
     address: {
       '@type': 'PostalAddress',
@@ -166,11 +156,6 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
       })),
     }),
   };
-  const whatsappNumber = formatWhatsAppNumber(business.whatsapp || business.phone);
-
-  const hasPhone = business.phone && business.phone !== 'Not provided';
-  const hasEmail = business.email && business.email !== 'Not provided';
-
   // ── BreadcrumbList — Home > Businesses > This business ──
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -256,57 +241,29 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
               </div>
             </div>
 
-            {/* Quick Action Contact Buttons */}
-            <div className="grid grid-cols-2 gap-2 w-full md:w-auto shrink-0 mt-4 md:mt-0">
-              {whatsappNumber && (
-                <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="w-full">
-                  <Button size="sm" className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">
-                    <MessageCircle className="w-4 h-4" /> Chat
-                  </Button>
-                </a>
-              )}
-              {hasPhone && (
-                <a href={`tel:${business.phone}`} className="w-full">
-                  <Button size="sm" variant="primary" className="w-full gap-2 shadow-md">
-                    <Phone className="w-4 h-4" /> Call
-                  </Button>
-                </a>
-              )}
-              {hasEmail && (
-                <a href={`mailto:${business.email}`} className="w-full">
-                  <Button size="sm" variant="outline" className="w-full gap-2"><Mail className="w-4 h-4 text-sea" /> Email</Button>
-                </a>
-              )}
-              {business.website && (
-                <a href={business.website} target="_blank" rel="noopener noreferrer" className="w-full">
-                  <Button size="sm" variant="outline" className="w-full gap-2">
-                    <Globe className="w-4 h-4 text-sea" /> Website
-                  </Button>
-                </a>
-              )}
-            </div>
+            <Link href="#business-inquiry" className="mt-4 shrink-0">
+              <Button size="sm" className="w-full gap-2 bg-sea text-white shadow-md hover:bg-sky-700">
+                <MessageSquare className="w-4 h-4" /> Message business
+              </Button>
+            </Link>
           </div>
 
-          {/* Buyer Direct Contact Notice Banner */}
-          <div className="mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+          {/* Keep business questions and purchase checkout on Market PLV. */}
+          <div className="mt-4 p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">
                 📢
               </div>
               <div>
-                <h4 className="font-bold text-sm">How to Make a Purchase or Inquire</h4>
-                <p className="text-xs text-amber-800">
-                  Perennial Link Directory connects you directly with {business.name}. Contact the owner using their phone or WhatsApp buttons to order or ask questions.
+                <h4 className="font-bold text-sm">Shop and message on Market PLV</h4>
+                <p className="text-xs text-sky-800">
+                  Place product orders and pay through Market PLV checkout. Send the business a message here if you have a question.
                 </p>
               </div>
             </div>
-            {hasPhone && (
-              <a href={`tel:${business.phone}`} className="shrink-0">
-                <Button size="sm" variant="primary" className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5 text-xs">
-                  <Phone className="w-3.5 h-3.5" /> Call Owner Now
-                </Button>
-              </a>
-            )}
+            <Link href="#business-inquiry" className="shrink-0">
+              <Button size="sm" variant="primary" className="gap-1.5 text-xs">Message business</Button>
+            </Link>
           </div>
         </div>
 
@@ -334,24 +291,23 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
                 </h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                  {business.products.map((ps: any) => (
+                  {business.products.map((ps: any) => {
+                    return (
                     <ProductCard
                       key={ps.id}
-                      directContact={true}
                       hideBusinessInfo={true}
-                      product={{
+                      product={toPublicProduct({
                         ...ps,
                         business: {
                           name: business.name,
                           slug: business.slug,
-                          phone: business.phone,
-                          whatsapp: business.whatsapp || business.phone,
                           isVerified: business.isVerified,
                           cityName: business.cityName,
                         },
-                      }}
+                      })}
                     />
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -439,12 +395,12 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
             <SafetyTipsCard businessId={business.id} businessName={business.name} />
             
             {/* Opening Hours Widget */}
-            <Card className="p-6 space-y-4">
+            <Card id="business-inquiry" className="scroll-mt-24 p-6 space-y-4">
               <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
                 <Clock className="w-5 h-5 text-sea" /> Opening Hours
               </h3>
               {business.openingHours.length === 0 ? (
-                <p className="text-xs text-slate-500">Contact business directly for operating hours.</p>
+                <p className="text-xs text-slate-500">Send the business a message on Market PLV to ask about operating hours.</p>
               ) : (
                 <ul className="space-y-2 text-xs">
                   {business.openingHours.map((oh: any) => (
@@ -461,25 +417,13 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
               )}
             </Card>
 
-            {/* Direct Inquiry Contact Form */}
+    {/* On-platform inquiry form */}
             <Card className="p-6 space-y-4">
               <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-                <MessageSquare className="w-5 h-5 text-sea" /> Direct Message to Owner
+                <MessageSquare className="w-5 h-5 text-sea" /> Message business on Market PLV
               </h3>
               <ClientInquiryForm businessId={business.id} />
             </Card>
-
-            {business.socialLinks?.length > 0 && (
-              <Card className="p-6 space-y-3">
-                <h3 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Find this business online</h3>
-                <div className="flex flex-wrap gap-2">
-                  {business.socialLinks.map((social: any) => {
-                    const Icon = social.platform === 'facebook' ? Facebook : social.platform === 'instagram' ? Instagram : social.platform === 'linkedin' ? Linkedin : Globe;
-                    return <a key={social.id} href={social.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:border-sea hover:text-sea transition-colors"><Icon className="w-4 h-4" />{social.platform}</a>;
-                  })}
-                </div>
-              </Card>
-            )}
 
           </div>
 

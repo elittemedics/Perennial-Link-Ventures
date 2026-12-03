@@ -7,7 +7,7 @@ import { MessageCircle, ShieldCheck, Truck, Store, CreditCard, HelpCircle } from
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions — Buying & Selling on Market PLV',
   description:
-    'Answers on how to buy and sell on Market PLV — including payments between buyer and seller, delivery options, safety, fees, and how to contact verified sellers directly.',
+    'Answers about ordering, Paystack payments, vendor settlement, delivery, returns, and messaging businesses on Market PLV.',
   alternates: { canonical: '/faq' },
   openGraph: {
     title: 'FAQ — Buying & Selling on Market PLV',
@@ -21,39 +21,39 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: 'Is Market PLV an online store or a marketplace?',
-    a: 'Market PLV is an online marketplace, not a retail store. Like Jiji or Jumia Marketplace, we do not own or sell inventory ourselves. We connect you — the buyer — directly with independent verified sellers who list their products and services on the platform. You deal directly with the seller for the product, price, and payment.',
+    a: 'Market PLV is an online marketplace. Independent vendors list and fulfill their own products, while buyers place orders and pay through Market PLV checkout. Product questions can be sent to vendors using the message form on their business profile.',
   },
   {
     q: 'How do I buy a product on Market PLV?',
-    a: 'Find the product you want using the search bar, categories, or the Latest Products section. Open the product listing to see photos, description, price, and the seller\'s profile. Then contact the seller directly using the "Chat on WhatsApp" or "Call Seller" button on the listing, or via the Direct Message form on the seller\'s business profile page.',
+    a: 'Choose an available product, add it to your cart, enter delivery or pickup details, then complete payment through Paystack. To ask a question before ordering, use the message form on the vendor\'s Market PLV business profile.',
   },
   {
-    q: 'How do I pay for an item?',
-    a: 'Payment happens directly between you and the seller. The platform does not process or receive any payment. Once you agree on a price with the seller, you can arrange payment using whatever method you both prefer — mobile money (MoMo), bank transfer, cash on delivery, or cash on pickup. Always inspect the item before completing payment whenever possible.',
+    q: 'How are payments processed and settled?',
+    a: 'Pay for orders on Market PLV using a card or supported Ghana Mobile Money method through Paystack. Paystack processes the charge and splits settlement to the configured vendor subaccounts. Market PLV does not provide transferable user wallets. A vendor must have an active Paystack subaccount before its products can be purchased through online checkout.',
   },
   {
-    q: 'Why does Market PLV not process payments on the website?',
-    a: 'We run a classifieds-style marketplace where buyers and sellers transact directly, same as Jiji. For most of our products, prices are negotiable and items are inspected before purchase, so direct contact between buyer and seller gives you more leverage and avoids middleman markups. The platform\'s role is to help you find and contact trusted sellers — not to take a cut of your payment.',
+    q: 'Can I pay a vendor outside Market PLV?',
+    a: 'Orders placed through Market PLV must be paid through the checkout shown on the order. Do not send payment to a vendor based on an external message claiming to represent Market PLV. Contact support through the website if you have a question about an order.',
   },
   {
     q: 'Is it safe to buy on Market PLV?',
-    a: 'We help you buy safely by showing verified business profiles, customer reviews, and direct contact details. Always follow our Buyer Safety Tips: meet in a safe public place for pickup, inspect the item thoroughly before paying, avoid paying the full amount in advance to strangers, and use a phone or WhatsApp number listed on the platform. Report any seller that breaks these rules.',
+    a: 'Review the product details, delivery terms, vendor profile, and customer reviews before ordering. Pay only through Market PLV checkout and keep order-related messages on the platform. Contact support if an order is late, incorrect, damaged, or otherwise disputed.',
   },
   {
-    q: 'Do you charge any fees or commission?',
-    a: 'No. Listing your products and registering your business on Market PLV is completely free. There are no hidden fees, no monthly charges, and we never take a commission from your sales. Buyers and sellers transact directly with no middleman markup.',
+    q: 'What amount will I pay at checkout?',
+    a: 'Business registration and product listings are free. The product price shown in the marketplace and at checkout is the total product amount payable. Delivery charges, if any, are agreed with the vendor through Market PLV messages and are not included in checkout.',
   },
   {
     q: 'How do I sell my products on Market PLV?',
-    a: 'Register a free account, create a business profile (add your name, location, WhatsApp number, and photos), then use your dashboard to upload products. Buyers searching the marketplace will see your listings and contact you directly through WhatsApp, phone, or the message form. It is completely free and takes only a few minutes.',
+    a: 'Register an account, create a business profile, and add your products through the vendor dashboard. To receive online order payments, your business must have a Paystack subaccount configured by Market PLV after your vendor onboarding is reviewed. Buyers can message you through your business profile.',
   },
   {
     q: 'What delivery options are available?',
-    a: 'Delivery is arranged directly between you and the seller. Many listings show whether the seller offers delivery and the delivery range (for example nationwide or within a city). If a listing says "Pickup only", you and the seller can agree on a pickup location. For delivery, confirm the fee and carrier with the seller before paying.',
+    a: 'Each listing shows whether delivery or pickup is available. Buyers and vendors confirm timing, method, and any delivery charge through Market PLV messages; delivery charges are not part of checkout. Vendors are responsible for packing and dispatching orders. See our Shipping Policy for more information.',
   },
   {
     q: 'Can I return an item and get a refund?',
-    a: 'Since you transact directly with the seller, returns and refunds are arranged between you and them — exactly as you would when buying from a private seller. For a business-backed purchase, review the business\'s return policy or its customer reviews before paying. If a seller refuses to resolve a legitimate issue, report them and we will investigate.',
+    a: 'Contact Market PLV support with your order number as soon as possible if you need to cancel, return an item, request a refund, or report a dispute. We review the order and vendor information and coordinate with the vendor. Approved refunds are sent through Paystack to the original payment method. See our Returns & Refunds Policy for the request process.',
   },
   {
     q: 'Where is Market PLV located and how do I contact support?',
@@ -91,7 +91,7 @@ export default function FAQPage() {
               Frequently Asked Questions
             </h1>
             <p className="mt-3 text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">
-              Everything you need to know about buying and selling on Market PLV — how contact and payment work directly between buyers and sellers.
+              Learn how checkout, Paystack payments, vendor messaging, delivery, and returns work on Market PLV.
             </p>
           </div>
 
@@ -138,14 +138,6 @@ export default function FAQPage() {
               Our support team is happy to help you buy or sell on the marketplace. Reach out anytime.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <a
-                href="https://wa.me/233594772823"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 text-sm font-extrabold transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
-              </a>
               <Link
                 href="/about"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:border-sea transition-colors"

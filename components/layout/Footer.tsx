@@ -43,7 +43,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
-              A global online marketplace connecting buyers directly with verified sellers and trusted businesses — no middlemen, no commission.
+              A marketplace where buyers order online, pay securely through Paystack, and message vendors on Market PLV.
             </p>
           </div>
 
@@ -108,6 +108,9 @@ export default function Footer() {
           <div className="flex items-center gap-6">
             <Link href="/terms" className="hover:text-gold-400">Terms of Service</Link>
             <Link href="/privacy" className="hover:text-gold-400">Privacy Policy</Link>
+            <Link href="/acceptable-use" className="hover:text-gold-400">Acceptable Use</Link>
+            <Link href="/shipping" className="hover:text-gold-400">Shipping</Link>
+            <Link href="/returns" className="hover:text-gold-400">Returns &amp; Refunds</Link>
             <Link href="/sitemap.xml" className="hover:text-gold-400">Sitemap</Link>
           </div>
         </div>

@@ -403,6 +403,7 @@ model Business {
   status          BusinessStatus @default(PENDING)
   isFeatured      Boolean        @default(false)
   isVerified      Boolean        @default(false)
+  paystackSubaccountCode String?
   viewCount       Int            @default(0)
   clickCount      Int            @default(0)
   avgRating       Float          @default(0.0)
@@ -447,6 +448,7 @@ model Business {
   @@index([cityName])
   @@index([countryName])
   @@index([isFeatured])
+  @@index([paystackSubaccountCode])
   @@index([deletedAt])
 }
 
@@ -608,6 +610,7 @@ model CommerceOrderItem {
   image          String?
   quantity       Int
   unitPrice      Float
+  platformFee    Float          @default(0)
   deliveryFee    Float          @default(0)
   deliveryStatus DeliveryStatus @default(PROCESSING)
   createdAt      DateTime       @default(now())

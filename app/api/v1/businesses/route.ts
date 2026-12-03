@@ -3,6 +3,7 @@ import { BusinessRepository } from '@/lib/repositories/business.repository';
 import { BusinessListingSchema } from '@/lib/validations';
 import { getSessionUser } from '@/lib/auth/better-auth';
 import { BusinessStatus, Role } from '@prisma/client';
+import { toPublicBusiness } from '@/lib/public-product';
 
 export async function GET(req: NextRequest) {
   try {
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
       const { default: db } = await import('@/lib/db');
       const listings = await db.business.findMany({
         where: { ownerId: user.id, deletedAt: null },
-        select: { id: true, name: true, slug: true, cityName: true, phone: true, whatsapp: true },
+        select: { id: true, name: true, slug: true, cityName: true, phone: true },
         orderBy: { createdAt: 'desc' },
         take: limit,
       });
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      listings: result.listings,
+      listings: result.listings.map(toPublicBusiness),
       pagination: result.pagination,
     });
   } catch (error) {
@@ -78,7 +79,7 @@ export async function POST(req: NextRequest) {
       categoryId: validated.categoryId,
       subcategoryId: validated.subcategoryId || null,
       phone: validated.phone || '',
-      whatsapp: validated.whatsapp || null,
+      whatsapp: null,
       email: validated.email || '',
       website: validated.website || null,
       address: validated.address,

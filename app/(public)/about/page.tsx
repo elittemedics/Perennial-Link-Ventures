@@ -9,12 +9,12 @@ import { ShieldCheck, Phone, MapPin, Mail, Users } from 'lucide-react';
 export const metadata: Metadata = {
   title: 'About Us — Ghana\'s Online Marketplace for Buying & Selling',
   description:
-    'Market PLV (Perennial Link Ventures) is a global and regional online marketplace headquartered in Tuba/Weija, Accra. Buy and sell products and services by contacting verified sellers directly via WhatsApp or phone.',
+    'Market PLV (Perennial Link Ventures) is an online marketplace headquartered in Tuba/Weija, Accra. Buyers place orders and pay vendors through Market PLV checkout, with Paystack processing payments and vendor messaging available on the platform.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: 'About Market PLV | Online Marketplace for Buying & Selling',
     description:
-      'Learn how Market PLV connects buyers with verified sellers across Ghana and worldwide via WhatsApp, phone, email, and web — no middlemen, no commission.',
+      'Learn how Market PLV connects buyers and verified sellers across Ghana through online orders, Paystack payments, and in-platform messaging.',
     type: 'website',
   },
 };
@@ -30,7 +30,7 @@ export default function AboutPage() {
           About Market PLV
         </h1>
         <p className="text-slate-600 text-lg leading-relaxed">
-          Ghana&apos;s trusted online marketplace for buying and selling. Headquartered in Tuba/Weija, Greater Accra, we connect buyers directly with verified sellers and local businesses — no middlemen, no hidden commission.
+          Market PLV helps buyers discover products, place orders, pay securely through Paystack, and message verified businesses on one platform.
         </p>
       </div>
 

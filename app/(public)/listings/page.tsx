@@ -36,7 +36,7 @@ export async function generateMetadata(props: ListingsPageProps): Promise<Metada
   return {
     title: 'All Business Listings in Ghana',
     description:
-      'Browse all verified businesses listed on Perennial Link Ventures. Filter by category, city, and rating. Contact any business directly by WhatsApp, phone, or email.',
+      'Browse verified businesses listed on Perennial Link Ventures. Filter by category, city, and rating. Message vendors and place product orders through Market PLV.',
     alternates: { canonical: `${baseUrl}/listings` },
     openGraph: {
       title: 'All Business Listings in Ghana | Perennial Link Ventures',
@@ -70,10 +70,6 @@ export default async function ListingsPage(props: ListingsPageProps) {
         { name: { contains: query, mode: 'insensitive' } },
         { description: { contains: query, mode: 'insensitive' } },
         { address: { contains: query, mode: 'insensitive' } },
-        { phone: { contains: query, mode: 'insensitive' } },
-        { whatsapp: { contains: query, mode: 'insensitive' } },
-        { email: { contains: query, mode: 'insensitive' } },
-        { website: { contains: query, mode: 'insensitive' } },
         { cityName: { contains: query, mode: 'insensitive' } },
         { countryName: { contains: query, mode: 'insensitive' } },
         { products: { some: { OR: [{ title: { contains: query, mode: 'insensitive' } }, { description: { contains: query, mode: 'insensitive' } }] } } },
