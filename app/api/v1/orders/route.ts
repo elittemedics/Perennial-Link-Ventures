@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import db from '@/lib/db';
 import { getSessionUser } from '@/lib/auth/better-auth';
-import { getMarketplaceFeeMinor, toMinorUnits } from '@/lib/payments/marketplace-pricing';
 import { isValidGhanaAddress } from '@/lib/ghana-locations';
 
 const methods = ['CARD', 'MOBILE_MONEY', 'PAY_ON_DELIVERY'] as const;
@@ -13,6 +12,8 @@ export async function GET() {
   const orders = await db.commerceOrder.findMany({ where: { buyerId: user.id }, orderBy: { createdAt: 'desc' }, include: { items: { include: { review: true } } } });
   const customerOrders = orders.map((order) => ({
     ...order,
+    // Preserve the charged line price on historical orders. New orders write a
+    // zero platformFee, so their line prices stay equal to vendor-listed prices.
     items: order.items.map(({ platformFee, ...item }) => ({
       ...item,
       unitPrice: item.unitPrice + platformFee / item.quantity,
@@ -67,16 +68,11 @@ export async function POST(req: NextRequest) {
       if (product.price <= 0) throw new Error(`${product.title} is inquiry only and cannot be checked out online.`);
       if (product.currency !== 'GHS') throw new Error('Checkout currently supports Ghana cedi listings only.');
       if (body.deliveryMethod !== 'PICKUP' && !product.hasDelivery) throw new Error(`${product.title} is pickup only. Choose pickup or remove it from your cart.`);
-      const unitPriceMinor = toMinorUnits(product.price);
+      const unitPriceMinor = Math.round(product.price * 100);
       const sellerAmountMinor = unitPriceMinor * quantity;
-      const platformFeeMinor = paymentMethod === 'PAY_ON_DELIVERY' ? 0 : getMarketplaceFeeMinor(unitPriceMinor) * quantity;
-      return { product, sellerId, quantity, sellerAmountMinor, platformFeeMinor, deliveryFee: 0 };
+      return { product, sellerId, quantity, sellerAmountMinor, deliveryFee: 0 };
     });
-    let platformFeeMinor = 0;
-    for (const row of rows) {
-      platformFeeMinor += row.platformFeeMinor;
-    }
-    const amountMinor = rows.reduce((sum, row) => sum + row.sellerAmountMinor, 0) + platformFeeMinor;
+    const amountMinor = rows.reduce((sum, row) => sum + row.sellerAmountMinor, 0);
     const amount = amountMinor / 100;
     const orderNumber = `PLV-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 6).toUpperCase()}`;
     const reference = paymentMethod === 'PAY_ON_DELIVERY' ? null : `plv-${randomUUID().replace(/-/g, '')}`;
@@ -88,7 +84,7 @@ export async function POST(req: NextRequest) {
         deliveryRegion: deliveryRegion || null, deliveryDistrict: deliveryDistrict || null, deliveryTown: deliveryTown || null,
         paymentStatus: reference ? 'PENDING' : 'PENDING',
         buyerNote: String(body.buyerNote || '').trim() || null,
-        items: { create: rows.map(({ product, sellerId, quantity, platformFeeMinor }) => ({ productId: product.id, sellerId, title: product.title, image: product.image, quantity, unitPrice: product.price, platformFee: platformFeeMinor / 100, deliveryFee: 0 })) },
+        items: { create: rows.map(({ product, sellerId, quantity }) => ({ productId: product.id, sellerId, title: product.title, image: product.image, quantity, unitPrice: product.price, platformFee: 0, deliveryFee: 0 })) },
       }, include: { items: true } });
       for (const { product, quantity } of rows) if (product.quantity !== null) {
         const result = await tx.businessProduct.updateMany({ where: { id: product.id, quantity: { gte: quantity }, isAvailable: true }, data: { quantity: { decrement: quantity }, ...(product.quantity === quantity ? { isAvailable: false } : {}) } });

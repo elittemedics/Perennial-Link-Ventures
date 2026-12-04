@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { formatGHS } from '@/lib/utils';
 import { Building2, Eye, Images, Bookmark, BookmarkCheck, Truck, StoreIcon } from 'lucide-react';
 import ProductModal from '@/components/products/ProductModal';
-import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 
 export interface ProductItemProps {
   product: {
@@ -73,7 +72,7 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
   };
 
   const imageCount = product.images && product.images.length > 0 ? product.images.length : (product.image ? 1 : 0);
-  const customerPrice = getCustomerPriceDetails(product.price);
+  const customerPrice = { total: product.price };
 
   return (
     <>
@@ -181,7 +180,7 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
                 {product.price > 0 ? formatGHS(customerPrice.total) : 'Contact for price'}
               </p>
               {product.originalPrice && product.originalPrice > product.price && (
-                <p className="text-[10px] text-slate-400 line-through">{formatGHS(getCustomerPriceDetails(product.originalPrice).total)}</p>
+                <p className="text-[10px] text-slate-400 line-through">{formatGHS(product.originalPrice)}</p>
               )}
             </div>
           </div>

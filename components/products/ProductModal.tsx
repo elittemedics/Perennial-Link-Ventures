@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatGHS } from '@/lib/utils';
-import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 import AddToCartButton from '@/components/products/AddToCartButton';
 
 export interface ProductModalProps {
@@ -148,7 +147,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
   }, [messages]);
 
   if (!product) return null;
-  const customerPrice = getCustomerPriceDetails(product.price);
+  const customerPrice = { total: product.price };
 
   const discount =
     product.discountPercentage ||
@@ -328,7 +327,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
               <span className="text-sm font-semibold text-slate-400 line-through">
-                {formatGHS(getCustomerPriceDetails(product.originalPrice).total)}
+                {formatGHS(product.originalPrice)}
               </span>
             )}
           </div>

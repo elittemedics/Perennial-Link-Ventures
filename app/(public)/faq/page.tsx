@@ -29,7 +29,7 @@ const FAQS = [
   },
   {
     q: 'How are payments processed and settled?',
-    a: 'Online card and supported Ghana Mobile Money payments are processed by our payment provider. After a confirmed online payment, Market PLV initiates a transfer of the vendor’s listed product amount to the bank account or mobile money destination they added. Online checkout totals include marketplace operating costs. Cash orders are paid to the vendor at delivery or pickup and do not include a Market PLV commission. Market PLV does not provide user wallets or user-to-user transfers.',
+    a: 'Online card and supported Ghana Mobile Money payments are processed by our payment provider. After a confirmed online payment, Market PLV initiates a transfer of the vendor’s listed product amount to the bank account or mobile money destination they added. Online and cash orders use the vendor’s listed product prices. Any payment-provider charge is shown during payment. Market PLV does not provide user wallets or user-to-user transfers.',
   },
   {
     q: 'Can I pay a vendor outside Market PLV?',
@@ -41,7 +41,7 @@ const FAQS = [
   },
   {
     q: 'What amount will I pay at checkout?',
-    a: 'The full total is shown before you place an order. Online payment totals include marketplace operating costs; cash-on-delivery or pickup orders use the vendor’s listed price. Any delivery charge is agreed with the vendor and is not included in checkout.',
+    a: 'The full total is shown before you place an order. Online and cash orders use the vendor’s listed product prices. Any payment-provider charge is shown during payment, and delivery charges are agreed with the vendor and are not included in checkout.',
   },
   {
     q: 'How do I sell my products on Market PLV?',

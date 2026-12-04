@@ -52,7 +52,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Orders, Payments &amp; Settlement</h2>
             <p>
-              Buyers place orders through Market PLV checkout. Paystack processes online payments; after a confirmed payment, Market PLV initiates a transfer of the vendor&apos;s listed product amount to their saved bank or mobile money destination. Transfer timing depends on available settlement funds and payment provider processing. Online checkout totals include marketplace operating costs. Cash orders are paid to the vendor at delivery or pickup and do not include a Market PLV commission. Market PLV does not provide user wallets or user-to-user transfers. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout.
+              Buyers place orders through Market PLV checkout. Paystack processes online payments; after a confirmed payment, Market PLV initiates a transfer of the vendor&apos;s listed product amount to their saved bank or mobile money destination. Transfer timing depends on available settlement funds and payment provider processing. Online and cash orders use the vendor&apos;s listed product prices. Any payment-provider charge is shown during payment. Market PLV does not provide user wallets or user-to-user transfers. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout.
             </p>
           </section>
 

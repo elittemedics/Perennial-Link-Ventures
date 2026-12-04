@@ -14,7 +14,6 @@ import ProductGalleryViewer from './ProductGalleryViewer';
 import AddToCartButton from '@/components/products/AddToCartButton';
 import ProductReviews from '@/components/products/ProductReviews';
 import { toPublicProduct } from '@/lib/public-product';
-import { getCustomerPriceDetails } from '@/lib/payments/marketplace-pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,9 +125,9 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
       // Product OG tags so WhatsApp/Facebook previews show price & stock.
       ...(product.price > 0
         ? {
-            'product:price:amount': String(getCustomerPriceDetails(product.price).total),
+            'product:price:amount': String(product.price),
             'product:price:currency': 'GHS',
-            'og:price:amount': String(getCustomerPriceDetails(product.price).total),
+            'og:price:amount': String(product.price),
             'og:price:currency': 'GHS',
           }
         : {}),
@@ -175,7 +174,7 @@ export default async function ProductPage(props: ProductPageProps) {
     (product.originalPrice && product.originalPrice > product.price
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : null);
-  const customerPrice = getCustomerPriceDetails(product.price);
+  const customerPrice = { total: product.price };
 
   const brandName = detectBrand(product.title, product.business?.name || 'Market PLV');
 
@@ -388,7 +387,7 @@ export default async function ProductPage(props: ProductPageProps) {
                 </span>
                 {product.originalPrice && product.originalPrice > product.price && (
                   <span className="text-base font-semibold text-slate-400 line-through">
-                    {formatGHS(getCustomerPriceDetails(product.originalPrice).total)}
+                    {formatGHS(product.originalPrice)}
                   </span>
                 )}
               </div>

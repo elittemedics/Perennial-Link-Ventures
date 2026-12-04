@@ -336,7 +336,7 @@ export default function OwnerProductsPage() {
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                   placeholder="150.00"
-                  helperText="Enter your listed price. Buyers are shown this price plus the 5% marketplace fee."
+                  helperText="Enter the price buyers will see."
                 />
                 <Input
                   label="Original Price (optional)"
@@ -478,7 +478,7 @@ export default function OwnerProductsPage() {
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <Input label="Price (optional)" type="number" step="0.01" value={editDraft.price} onChange={(e) => setEditDraft({ ...editDraft, price: e.target.value })} helperText="Enter your listed price. Buyers are shown this price plus the 5% marketplace fee." />
+                  <Input label="Price (optional)" type="number" step="0.01" value={editDraft.price} onChange={(e) => setEditDraft({ ...editDraft, price: e.target.value })} helperText="Enter the price buyers will see." />
                   <Input label="Quantity (optional)" type="number" value={editDraft.quantity} onChange={(e) => setEditDraft({ ...editDraft, quantity: e.target.value })} />
                 </div>
                 <Input label="Location (optional)" value={editDraft.location} onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })} />

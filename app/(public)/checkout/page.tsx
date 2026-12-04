@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { readApiResponse } from '@/lib/api-client';
 import { CartEntry, readCart, writeCart } from '@/lib/cart';
 import { formatGHS } from '@/lib/utils';
-import { getCustomerPriceDetails, getMarketplaceFeeMinor, toMinorUnits } from '@/lib/payments/marketplace-pricing';
 import GhanaLocationSelects from '@/components/common/GhanaLocationSelects';
 
 type Product = { id: string; title: string; price: number; image: string | null; currency: string; hasDelivery: boolean; deliveryRange: string | null; deliveryFee: number; quantity: number | null; isAvailable: boolean };
@@ -45,9 +44,8 @@ export default function CheckoutPage() {
 
   const rows = useMemo(() => cart.map((entry) => ({ ...entry, product: products.find((product) => product.id === entry.productId) })).filter((entry): entry is CartEntry & { product: Product } => Boolean(entry.product)), [cart, products]);
   const subtotal = rows.reduce((sum, row) => sum + row.product.price * row.quantity, 0);
-  const marketplaceFeeTotal = method === 'PAY_ON_DELIVERY' ? 0 : rows.reduce((sum, row) => sum + (getMarketplaceFeeMinor(toMinorUnits(row.product.price)) * row.quantity) / 100, 0);
-  const itemsTotal = subtotal + marketplaceFeeTotal;
-  const total = itemsTotal;
+  const itemsTotal = subtotal;
+  const total = subtotal;
   const adjustQuantity = (productId: string, quantity: number) => {
     const next = quantity <= 0 ? cart.filter((entry) => entry.productId !== productId) : cart.map((entry) => entry.productId === productId ? { ...entry, quantity: Math.min(50, quantity) } : entry);
     writeCart(next); setCart(next);
@@ -106,7 +104,7 @@ export default function CheckoutPage() {
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6"><div><h2 className="font-extrabold text-slate-950">Your items</h2><p className="mt-0.5 text-xs text-slate-500">{rows.length} product{rows.length === 1 ? '' : 's'} in your order</p></div><Link href="/products" className="text-xs font-bold text-sea hover:underline">Continue shopping</Link></div>
               <div className="divide-y divide-slate-100 px-5 sm:px-6">{rows.map(({ product, quantity }) => <div key={product.id} className="flex gap-4 py-5 first:pt-5 last:pb-5">
                 <div className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-slate-100">{product.image && <Image src={product.image} alt="" fill sizes="76px" className="object-cover" />}</div>
-                <div className="min-w-0 flex-1"><Link href={`/product/${product.id}`} className="line-clamp-2 text-sm font-extrabold text-slate-900 hover:text-sea">{product.title}</Link><p className="mt-1 text-xs text-slate-500">{product.hasDelivery ? `Delivery available${product.deliveryRange ? ` · ${product.deliveryRange}` : ''}` : 'Pickup only'}</p><p className="mt-2 text-sm font-black text-slate-950">{formatGHS(method === 'PAY_ON_DELIVERY' ? product.price : getCustomerPriceDetails(product.price).total)} <span className="font-medium text-slate-500">each</span></p></div>
+                <div className="min-w-0 flex-1"><Link href={`/product/${product.id}`} className="line-clamp-2 text-sm font-extrabold text-slate-900 hover:text-sea">{product.title}</Link><p className="mt-1 text-xs text-slate-500">{product.hasDelivery ? `Delivery available${product.deliveryRange ? ` · ${product.deliveryRange}` : ''}` : 'Pickup only'}</p><p className="mt-2 text-sm font-black text-slate-950">{formatGHS(product.price)} <span className="font-medium text-slate-500">each</span></p></div>
                 <div className="flex h-fit items-center gap-1 rounded-xl border border-slate-200 bg-white p-1"><button type="button" onClick={() => adjustQuantity(product.id, quantity - 1)} aria-label="Decrease quantity" className="rounded-lg p-1.5 hover:bg-slate-100"><Minus className="h-3.5 w-3.5" /></button><span className="w-6 text-center text-sm font-bold">{quantity}</span><button type="button" onClick={() => adjustQuantity(product.id, quantity + 1)} aria-label="Increase quantity" className="rounded-lg p-1.5 hover:bg-slate-100"><Plus className="h-3.5 w-3.5" /></button><button type="button" onClick={() => adjustQuantity(product.id, 0)} aria-label="Remove product" className="ml-1 rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 className="h-4 w-4" /></button></div>
               </div>)}{rows.length !== cart.length && <p className="py-4 text-sm text-rose-700">Some products are no longer available. Remove them from your cart before checkout.</p>}</div>
             </Card>
