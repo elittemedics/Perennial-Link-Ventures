@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, Package, ShoppingBag, MessageSquare, Truck, CreditCard } from 'lucide-react';
+import { PlusCircle, User, LogOut, LayoutDashboard, Menu, X, ShoppingBag, MessageSquare, Store } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { readApiResponse } from '@/lib/api-client';
 import { Badge } from '@/components/ui/badge';
-import { readCart } from '@/lib/cart';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -16,7 +15,7 @@ export default function Navbar() {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const [user, setUser] = useState<{ name: string | null; role: string } | null>(null);
-  const [cartCount, setCartCount] = useState(0);
+  const [buyerMode, setBuyerMode] = useState(false);
   const router = useRouter();
 
   const loadUser = useCallback(() => {
@@ -39,13 +38,16 @@ export default function Navbar() {
     return () => window.removeEventListener('auth-changed', handleAuthenticationChange);
   }, [loadUser]);
 
-  useEffect(() => {
-    const syncCart = () => setCartCount(readCart().reduce((total, entry) => total + entry.quantity, 0));
-    syncCart();
-    window.addEventListener('plv-cart-change', syncCart);
-    window.addEventListener('storage', syncCart);
-    return () => { window.removeEventListener('plv-cart-change', syncCart); window.removeEventListener('storage', syncCart); };
-  }, []);
+  useEffect(() => setBuyerMode(localStorage.getItem('plv-account-mode') === 'buyer'), []);
+  const switchMode = () => {
+    const nextBuyerMode = !buyerMode;
+    setBuyerMode(nextBuyerMode);
+    localStorage.setItem('plv-account-mode', nextBuyerMode ? 'buyer' : 'seller');
+    document.cookie = `plv-account-mode=${nextBuyerMode ? 'buyer' : 'seller'}; path=/; max-age=31536000; samesite=lax`;
+    setIsProfileDropdownOpen(false);
+    setIsMobileMenuOpen(false);
+    router.push(nextBuyerMode ? '/products' : '/dashboard/owner');
+  };
 
   useEffect(() => {
     if (!isProfileDropdownOpen) return;
@@ -69,6 +71,9 @@ export default function Navbar() {
   const handleSellClick = () => {
     setIsMobileMenuOpen(false);
     if (user) {
+      setBuyerMode(false);
+      localStorage.setItem('plv-account-mode', 'seller');
+      document.cookie = 'plv-account-mode=seller; path=/; max-age=31536000; samesite=lax';
       router.push('/dashboard/owner/products#new-product');
     } else {
       router.push('/login?next=/dashboard/owner/products');
@@ -110,7 +115,7 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
-            <Link href="/checkout" className="relative flex items-center gap-1 font-bold text-navy hover:text-gold"><ShoppingBag className="h-4 w-4" />Cart{cartCount > 0 && <span className="rounded-full bg-amber-400 px-1.5 text-[10px]">{cartCount}</span>}</Link>
+            <Link href="/products" className="relative flex items-center gap-1 font-bold text-navy hover:text-gold"><ShoppingBag className="h-4 w-4" />Products</Link>
             <Link href="/" className="hover:text-gold transition-colors">
               Home
             </Link>
@@ -122,7 +127,7 @@ export default function Navbar() {
           {/* Desktop Right Action Buttons */}
           <div className="hidden md:flex items-center gap-2">
             {/* Sell button — always visible on desktop */}
-            <div className="relative"><button type="button" onClick={() => setIsSellMenuOpen((open) => !open)} aria-expanded={isSellMenuOpen} className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-navy text-gold-300 hover:text-gold-200 border border-gold/40 px-4 py-2 text-sm font-black shadow-sm transition-all"><ShoppingBag className="w-4 h-4 text-gold-400" />Sell</button>{isSellMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"><Link href={isAuthenticated ? '/dashboard/owner/products#new-product' : '/login?next=/dashboard/owner/products'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Sell a product</Link><Link href={isAuthenticated ? '/dashboard/owner/listings/new' : '/register'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Add a business</Link></div>}</div>
+            {!buyerMode && <div className="relative"><button type="button" onClick={() => setIsSellMenuOpen((open) => !open)} aria-expanded={isSellMenuOpen} className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 hover:bg-navy text-gold-300 hover:text-gold-200 border border-gold/40 px-4 py-2 text-sm font-black shadow-sm transition-all"><ShoppingBag className="w-4 h-4 text-gold-400" />Sell</button>{isSellMenuOpen && <div className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl"><Link href={isAuthenticated ? '/dashboard/owner/products#new-product' : '/login?next=/dashboard/owner/products'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Sell a product</Link><Link href={isAuthenticated ? '/dashboard/owner/listings/new' : '/register'} onClick={() => setIsSellMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Add a business</Link></div>}</div>}
 
             {isAuthenticated ? (
               <div ref={profileMenuRef} className="relative">
@@ -152,18 +157,19 @@ export default function Navbar() {
                     <div className="px-4 py-2 border-b border-slate-100">
                       <p className="text-xs font-bold text-slate-900">{user?.name || 'Logged In User'}</p>
                       <Badge variant="info" className="mt-1 text-[10px]">
-                        {role === 'ADMINISTRATOR' ? 'Admin' : role === 'BUSINESS_OWNER' ? 'Owner' : 'Visitor'}
+                        {role === 'ADMINISTRATOR' ? 'Admin' : role === 'BUSINESS_OWNER' ? (buyerMode ? 'Buyer mode' : 'Seller mode') : 'Buyer'}
                       </Badge>
                     </div>
 
-                    <Link
+                    {role === 'BUSINESS_OWNER' && <button type="button" onClick={switchMode} className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-xs font-bold text-sea hover:bg-sky-50"><Store className="h-4 w-4" />Switch to {buyerMode ? 'seller' : 'buyer'} mode</button>}
+                    {!buyerMode && <Link
                       href="/dashboard"
                       onClick={() => setIsProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                     >
                       <LayoutDashboard className="w-4 h-4 text-sea" />
                       Dashboard
-                    </Link>
+                    </Link>}
 
                     <Link
                       href="/account/messages"
@@ -174,21 +180,7 @@ export default function Navbar() {
                       Messages &amp; Inquiries
                     </Link>
 
-                    <Link href="/account/orders" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
-                      <ShoppingBag className="w-4 h-4 text-sea" /> Orders &amp; Reviews
-                    </Link>
-
-                    {role === 'BUSINESS_OWNER' && (
-                      <Link href="/dashboard/owner/orders" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
-                        <Package className="w-4 h-4 text-sea" /> Customer Orders
-                      </Link>
-                    )}
-
-                    {role === 'BUSINESS_OWNER' && (
-                      <Link href="/dashboard/owner/payout" onClick={() => setIsProfileDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"><CreditCard className="w-4 h-4 text-sea" /> Payout method</Link>
-                    )}
-
-                    {role === 'BUSINESS_OWNER' && (
+                    {!buyerMode && role === 'BUSINESS_OWNER' && (
                       <Link
                         href="/dashboard/owner/listings/new"
                         onClick={() => setIsProfileDropdownOpen(false)}
@@ -240,14 +232,14 @@ export default function Navbar() {
                 Sign In
               </Link>
             )}
-            <button
+            {!buyerMode && <button
               type="button"
               onClick={handleSellClick}
               className="inline-flex items-center gap-1 rounded-lg bg-slate-950 hover:bg-navy text-gold-300 border border-gold/40 px-2.5 py-1.5 text-xs font-black shadow-sm transition-all"
             >
               <ShoppingBag className="w-3.5 h-3.5 text-gold-400" />
               Sell
-            </button>
+            </button>}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 rounded-xl text-slate-700 bg-slate-100 hover:bg-slate-200 focus:outline-none transition-colors"
@@ -266,7 +258,7 @@ export default function Navbar() {
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50">
               Home
             </Link>
-            <Link href="/checkout" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center gap-2"><ShoppingBag className="h-4 w-4" /> Cart {cartCount > 0 ? `(${cartCount})` : ''}</Link>
+            <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center gap-2"><ShoppingBag className="h-4 w-4" /> Products</Link>
             <Link href="/listings" onClick={() => setIsMobileMenuOpen(false)} className="px-3 py-2.5 rounded-xl hover:bg-slate-50">
               Browse Businesses
             </Link>
@@ -275,6 +267,7 @@ export default function Navbar() {
           <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
             {isAuthenticated ? (
               <div className="flex flex-col gap-2">
+                {role === 'BUSINESS_OWNER' && <Button variant="outline" onClick={switchMode} className="w-full justify-start gap-2"><Store className="h-4 w-4" />Switch to {buyerMode ? 'seller' : 'buyer'} mode</Button>}
                 <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
                   <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-navy to-gold text-white font-bold text-xs flex items-center justify-center shadow-sm">
                     {userInitials}
@@ -284,20 +277,17 @@ export default function Navbar() {
                     <p className="text-xs text-emerald-700 font-medium">Signed in</p>
                   </div>
                 </div>
-                <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
+                {!buyerMode && <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
                   <Button variant="outline" className="w-full justify-start gap-2">
                     <LayoutDashboard className="w-4 h-4" />
                     Dashboard
                   </Button>
-                </Link>
-                <Link href="/account/orders" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><Package className="h-4 w-4" /> Orders &amp; Reviews</Button></Link>
-                {role === 'BUSINESS_OWNER' && <Link href="/dashboard/owner/orders" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><Truck className="h-4 w-4" /> Customer Orders</Button></Link>}
-                <button type="button" onClick={handleSellClick} className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 text-sm transition-colors w-full">
+                </Link>}
+                {!buyerMode && <Link href="/account/messages" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><MessageSquare className="h-4 w-4" /> Messages &amp; inquiries</Button></Link>}
+                {!buyerMode && <button type="button" onClick={handleSellClick} className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 text-sm transition-colors w-full">
                   <ShoppingBag className="w-4 h-4" /> Sell a Product
-                </button>
-                <Link href={role === 'BUSINESS_OWNER' ? '/dashboard/owner/payout' : '/register'} onClick={() => setIsMobileMenuOpen(false)}>
-                  <Button variant="outline" className="w-full justify-start gap-2"><PlusCircle className="w-4 h-4" /> Add business or payout method</Button>
-                </Link>
+                </button>}
+                {!buyerMode && role !== 'BUSINESS_OWNER' && <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}><Button variant="outline" className="w-full justify-start gap-2"><PlusCircle className="w-4 h-4" />Become a seller</Button></Link>}
                 <Button
                   variant="ghost"
                   onClick={handleLogout}

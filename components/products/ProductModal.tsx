@@ -4,13 +4,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  X, MessageCircle, Building2, MapPin, Tag, ShieldCheck,
+  X, MessageCircle, Building2, MapPin, Tag, ShieldCheck, Phone, Play,
   ShieldAlert, ChevronLeft, ChevronRight, Bookmark, BookmarkCheck,
   Truck, StoreIcon, Send, AlertTriangle, EyeOff, Flag, CheckCircle2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatGHS } from '@/lib/utils';
-import AddToCartButton from '@/components/products/AddToCartButton';
+import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
 
 export interface ProductModalProps {
   product: {
@@ -27,12 +26,15 @@ export interface ProductModalProps {
     productCategory?: string;
     hasDelivery?: boolean;
     videoUrl?: string | null;
+    owner?: { id: string; name: string | null; phone?: string | null } | null;
     deliveryRange?: string | null;
     business: {
       name: string;
       slug: string;
       isVerified?: boolean;
       cityName?: string;
+      phone?: string | null;
+      whatsapp?: string | null;
     } | null;
   } | null;
   onClose: () => void;
@@ -53,6 +55,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
       ? [product.image]
       : ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savingLoading, setSavingLoading] = useState(false);
 
@@ -95,10 +98,12 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
 
   const nextImage = (e?: React.MouseEvent | React.TouchEvent) => {
     if (e) e.stopPropagation();
+    setShowVideo(false);
     setActiveImageIndex((prev) => (prev + 1) % allImages.length);
   };
   const prevImage = (e?: React.MouseEvent | React.TouchEvent) => {
     if (e) e.stopPropagation();
+    setShowVideo(false);
     setActiveImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
   };
 
@@ -234,14 +239,13 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           onTouchEnd={handleTouchEnd}
         >
           <div className="relative flex-1 w-full aspect-square md:aspect-auto rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-white/10">
-          {product.videoUrl && <video src={product.videoUrl} controls playsInline preload="metadata" className="absolute inset-0 z-20 h-full w-full bg-black object-contain" aria-label={`${product.title} video`} />}
-            <Image
+          {showVideo && product.videoUrl ? <video src={product.videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 z-20 h-full w-full bg-black object-contain" aria-label={`${product.title} video`} /> : <Image
               src={activeImageUrl}
               alt={product.title}
               fill
               priority
               className="object-contain p-2"
-            />
+            />}
             {discount && (
               <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shadow-md">
                 -{discount}% OFF
@@ -275,7 +279,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           </div>
 
           {/* Thumbnails */}
-          {allImages.length > 1 && (
+          {(allImages.length > 1 || product.videoUrl) && (
             <div className="flex gap-2 justify-center pt-3">
               {allImages.map((imgUrl, index) => (
                 <button
@@ -291,12 +295,13 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                   <Image src={imgUrl} alt={`Photo ${index + 1}`} fill className="object-cover" />
                 </button>
               ))}
+              {product.videoUrl && <button type="button" onClick={() => setShowVideo(true)} className={`relative flex h-12 w-12 items-center justify-center rounded-xl border-2 bg-slate-950 text-white ${showVideo ? 'border-amber-400' : 'border-white/20'}`} aria-label="Play product video"><Play className="h-5 w-5 fill-current" /></button>}
             </div>
           )}
 
-          {allImages.length > 1 && (
+          {(allImages.length > 1 || product.videoUrl) && (
             <p className="text-center text-[11px] text-slate-400 mt-2">
-              Swipe or tap arrows to view all {allImages.length} photos
+              Swipe or tap arrows to view product media
             </p>
           )}
         </div>
@@ -333,10 +338,12 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           </div>
 
           <div className="sticky top-0 z-10 bg-white/95 py-1 backdrop-blur-sm">
-            {product.price > 0 ? <AddToCartButton productId={product.id} className="w-full" /> : <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-600">Ask the seller for a price before ordering.</p>}
+            <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-600">Contact the seller to confirm availability and arrange payment.</p>
           </div>
 
           {/* Delivery Info */}
+          {(product.business?.phone || product.owner?.phone) && <a href={`tel:${product.business?.phone || product.owner?.phone}`} className="flex items-center justify-center gap-2 rounded-xl bg-sea px-4 py-3 text-sm font-bold text-white"><Phone className="h-4 w-4" />Call seller · {product.business?.phone || product.owner?.phone}</a>}
+          {(product.business?.whatsapp || product.owner?.phone) && <a href={`https://wa.me/${formatWhatsAppNumber(product.business?.whatsapp || product.owner?.phone)}?text=${encodeURIComponent(`Hi, I'm interested in ${product.title} on Market PLV.`)}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"><MessageCircle className="h-4 w-4" />WhatsApp seller</a>}
           <div className="flex items-center gap-2">
             {product.hasDelivery ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-3 py-1">
@@ -462,7 +469,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               Safety & Security Tips
             </p>
             <ul className="space-y-1 text-[10.5px] leading-snug list-disc pl-4 text-amber-900/90 font-medium">
-              <li>Pay for orders only through Market PLV checkout.</li>
+              <li>Agree on payment directly with the seller.</li>
               <li>Use Market PLV messages to confirm delivery or pickup details with the vendor.</li>
               <li>Report missing, damaged, or incorrect orders to support with your order number.</li>
               <li>Never share sensitive financial details, OTPs, or passwords with anyone.</li>

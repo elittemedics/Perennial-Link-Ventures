@@ -7,7 +7,7 @@ import { MessageCircle, ShieldCheck, Truck, Store, CreditCard, HelpCircle } from
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions — Buying & Selling on Market PLV',
   description:
-    'Answers about ordering, seller payouts, delivery, returns, and messaging businesses on Market PLV.',
+    'Answers about browsing products, contacting sellers, delivery, and selling on Market PLV.',
   alternates: { canonical: '/faq' },
   openGraph: {
     title: 'FAQ — Buying & Selling on Market PLV',
@@ -21,39 +21,39 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: 'Is Market PLV an online store or a marketplace?',
-    a: 'Market PLV is an online marketplace. Independent vendors list and fulfill their own products, while buyers place orders and pay through Market PLV checkout. Product questions can be sent to vendors using the message form on their business profile.',
+    a: 'Market PLV is an online marketplace. Independent sellers list products and buyers contact them directly to discuss a purchase and arrange payment.',
   },
   {
     q: 'How do I buy a product on Market PLV?',
-    a: 'Choose an available product, add it to your cart, enter delivery or pickup details, then pay online or choose cash on delivery or pickup. To ask a question before ordering, use the message form on the vendor\'s Market PLV business profile.',
+    a: 'Choose a product and contact the seller using the phone, WhatsApp, or message options on their listing. Agree on payment and delivery or pickup details directly with them.',
   },
   {
-    q: 'How are payments processed and settled?',
-    a: 'Online card and supported Ghana Mobile Money payments are processed by our payment provider. After a confirmed online payment, Market PLV initiates a transfer of the vendor’s listed product amount to the bank account or mobile money destination they added. Online and cash orders use the vendor’s listed product prices. Any payment-provider charge is shown during payment. Market PLV does not provide user wallets or user-to-user transfers.',
+    q: 'How do I pay for a product?',
+    a: 'Contact the seller and agree on a payment method directly. Market PLV does not collect or process buyer payments.',
   },
   {
     q: 'Can I pay a vendor outside Market PLV?',
-    a: 'Orders placed through Market PLV must be paid through the checkout shown on the order. Do not send payment to a vendor based on an external message claiming to represent Market PLV. Contact support through the website if you have a question about an order.',
+    a: 'Market PLV does not collect payments. Confirm product details and payment arrangements directly with the seller.',
   },
   {
     q: 'Is it safe to buy on Market PLV?',
-    a: 'Review the product details, delivery terms, vendor profile, and customer reviews before ordering. Pay only through Market PLV checkout and keep order-related messages on the platform. Contact support if an order is late, incorrect, damaged, or otherwise disputed.',
+    a: 'Review product details, delivery terms, seller profiles, and customer reviews before arranging payment directly with a seller.',
   },
   {
-    q: 'What amount will I pay at checkout?',
-    a: 'The full total is shown before you place an order. Online and cash orders use the vendor’s listed product prices. Any payment-provider charge is shown during payment, and delivery charges are agreed with the vendor and are not included in checkout.',
+    q: 'Can seller accounts also buy products?',
+    a: 'Yes. Seller accounts can browse products and contact other sellers. Switch to buyer mode in the account menu to hide seller dashboard controls while browsing.',
   },
   {
     q: 'How do I sell my products on Market PLV?',
-    a: 'Register as a seller and add a Ghana bank account or mobile money payout destination when prompted. Existing sellers can add one from the seller dashboard. No card number is accepted as a payout destination. Buyers can message you through your business profile.',
+    a: 'Register a seller account, create your business profile, and add products. Buyers can reach you using the contact details shown on your listings.',
   },
   {
     q: 'What delivery options are available?',
-    a: 'Each listing shows whether delivery or pickup is available. Buyers and vendors confirm timing, method, and any delivery charge through Market PLV messages; delivery charges are not part of checkout. Vendors are responsible for packing and dispatching orders. See our Shipping Policy for more information.',
+    a: 'Each listing shows whether delivery or pickup is available. Buyers and sellers agree directly on timing, method, and any delivery charge. See our Shipping Policy for more information.',
   },
   {
     q: 'Can I return an item and get a refund?',
-    a: 'Contact Market PLV support with your order number as soon as possible if you need to cancel, return an item, request a refund, or report a dispute. We review the order and vendor information and coordinate with the vendor. Approved refunds are sent through Paystack to the original payment method. See our Returns & Refunds Policy for the request process.',
+    a: 'Contact the seller directly to discuss a cancellation, return, replacement, refund, or other purchase concern. Market PLV does not collect payments or issue purchase refunds.',
   },
   {
     q: 'Where is Market PLV located and how do I contact support?',
@@ -91,7 +91,7 @@ export default function FAQPage() {
               Frequently Asked Questions
             </h1>
             <p className="mt-3 text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">
-              Learn how checkout, seller payouts, vendor messaging, delivery, and returns work on Market PLV.
+              Learn how buyers and sellers connect directly through Market PLV.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export default function FAQPage() {
           <div className="flex flex-wrap justify-center gap-2 mb-10">
             {[
               { icon: Store, label: 'How to Buy' },
-              { icon: CreditCard, label: 'Payments' },
+              { icon: CreditCard, label: 'Buying' },
               { icon: ShieldCheck, label: 'Safety' },
               { icon: Truck, label: 'Delivery' },
               { icon: HelpCircle, label: 'Selling' },

@@ -2,16 +2,18 @@
 
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 
 export interface ProductGalleryViewerProps {
   images: string[];
   title: string;
   discount?: number | null;
+  videoUrl?: string | null;
 }
 
-export default function ProductGalleryViewer({ images, title, discount }: ProductGalleryViewerProps) {
+export default function ProductGalleryViewer({ images, title, discount, videoUrl }: ProductGalleryViewerProps) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
@@ -19,11 +21,13 @@ export default function ProductGalleryViewer({ images, title, discount }: Produc
 
   const prevImage = (e?: React.MouseEvent | React.TouchEvent) => {
     if (e) e.stopPropagation();
+    setShowVideo(false);
     setActiveIdx((prev) => (prev - 1 + images.length) % images.length);
   };
 
   const nextImage = (e?: React.MouseEvent | React.TouchEvent) => {
     if (e) e.stopPropagation();
+    setShowVideo(false);
     setActiveIdx((prev) => (prev + 1) % images.length);
   };
 
@@ -52,14 +56,14 @@ export default function ProductGalleryViewer({ images, title, discount }: Produc
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <Image
+        {showVideo && videoUrl ? <video src={videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" aria-label={`${title} video`} /> : <Image
           src={activeImage}
           alt={title}
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-contain p-4"
-        />
+        />}
 
         {discount && (
           <span className="absolute top-4 left-4 bg-red-600 text-white text-xs font-black px-3 py-1 rounded-xl shadow-lg z-10">
@@ -93,13 +97,13 @@ export default function ProductGalleryViewer({ images, title, discount }: Produc
       </div>
 
       {/* Thumbnails */}
-      {images.length > 1 && (
+      {(images.length > 1 || videoUrl) && (
         <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
           {images.map((imgUrl, idx) => (
             <button
               key={idx}
               type="button"
-              onClick={() => setActiveIdx(idx)}
+              onClick={() => { setActiveIdx(idx); setShowVideo(false); }}
               className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 shrink-0 transition-all ${
                 activeIdx === idx
                   ? 'border-sea ring-2 ring-sea/30 scale-105 shadow-md'
@@ -109,6 +113,7 @@ export default function ProductGalleryViewer({ images, title, discount }: Produc
               <Image src={imgUrl} alt={`${title} photo ${idx + 1}`} fill className="object-cover" />
             </button>
           ))}
+          {videoUrl && <button type="button" onClick={() => setShowVideo(true)} className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 bg-slate-950 text-white sm:h-20 sm:w-20 ${showVideo ? 'border-sea ring-2 ring-sea/30' : 'border-slate-200 opacity-80 hover:opacity-100'}`} aria-label={`Play ${title} video`}><Play className="h-7 w-7 fill-current" /><span className="absolute bottom-1 text-[9px] font-bold">VIDEO</span></button>}
         </div>
       )}
     </div>

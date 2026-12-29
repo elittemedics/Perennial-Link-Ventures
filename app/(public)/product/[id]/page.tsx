@@ -8,10 +8,9 @@ import {
   MapPin, Building2, Tag, ShieldCheck, Truck,
   StoreIcon, ChevronRight, ArrowLeft, Star, ShieldAlert
 } from 'lucide-react';
-import { formatGHS } from '@/lib/utils';
+import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
 import ProductCard from '@/components/products/ProductCard';
 import ProductGalleryViewer from './ProductGalleryViewer';
-import AddToCartButton from '@/components/products/AddToCartButton';
 import ProductReviews from '@/components/products/ProductReviews';
 import { toPublicProduct } from '@/lib/public-product';
 
@@ -79,8 +78,8 @@ export async function generateMetadata(props: ProductPageProps): Promise<Metadat
   const title = `Buy ${product.title}${priceStr ? ` — ${priceStr}` : ''} | Market PLV Online Marketplace`;
   const shortDesc = (product.description || '').slice(0, 155);
   const description = shortDesc
-    ? `${shortDesc}… Available from verified seller ${sellerName}. Order online with Paystack checkout on Market PLV.`
-    : `Buy ${product.title} (${priceStr || 'contact for price'}) from ${sellerName} in ${cityName}. Pay securely through Market PLV checkout.`;
+    ? `${shortDesc}… Available from seller ${sellerName}. Contact the seller directly on Market PLV.`
+    : `Buy ${product.title} (${priceStr || 'contact for price'}) from ${sellerName} in ${cityName}. Contact the seller directly to arrange payment.`;
 
   const imageUrl = product.images?.[0]?.url || product.image || `${baseUrl}/og-image.png`;
 
@@ -154,9 +153,12 @@ export default async function ProductPage(props: ProductPageProps) {
           cityName: true,
           logo: true,
           tagline: true,
+          phone: true,
+          whatsapp: true,
           _count: { select: { reviews: true } },
         },
       },
+      owner: { select: { id: true, name: true, phone: true } },
     },
   });
 
@@ -348,6 +350,7 @@ export default async function ProductPage(props: ProductPageProps) {
                 images={allImages}
                 title={product.title}
                 discount={discount}
+                videoUrl={product.videoUrl}
               />
             </div>
 
@@ -375,7 +378,6 @@ export default async function ProductPage(props: ProductPageProps) {
               </div>
 
               {/* Title */}
-              {product.videoUrl && <video src={product.videoUrl} controls playsInline preload="metadata" className="w-full max-h-[28rem] rounded-2xl bg-black object-contain" aria-label={`${product.title} video`} />}
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
                 {product.title}
               </h1>
@@ -392,7 +394,7 @@ export default async function ProductPage(props: ProductPageProps) {
                 )}
               </div>
               <div className="sticky top-16 z-10 bg-white/95 py-1 backdrop-blur-sm">
-                {product.price > 0 ? <AddToCartButton productId={product.id} className="w-full" /> : <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-600">Ask the seller for a price before ordering.</p>}
+                <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-600">Contact the seller to confirm availability and arrange payment.</p>
               </div>
 
               {/* Delivery info */}
@@ -468,6 +470,8 @@ export default async function ProductPage(props: ProductPageProps) {
 
               {/* Contact CTAs */}
               <div className="space-y-2 pt-2 border-t border-slate-100">
+                {(product.business?.phone || product.owner?.phone) && <a href={`tel:${product.business?.phone || product.owner?.phone}`} className="w-full flex items-center justify-center gap-2 rounded-xl bg-sea px-4 py-3 text-sm font-bold text-white hover:bg-sky-700">Call seller · {product.business?.phone || product.owner?.phone}</a>}
+                {(product.business?.whatsapp || product.owner?.phone) && <a href={`https://wa.me/${formatWhatsAppNumber(product.business?.whatsapp || product.owner?.phone)}?text=${encodeURIComponent(`Hi, I'm interested in ${product.title} on Market PLV.`)}`} target="_blank" rel="noreferrer" className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700">Contact seller on WhatsApp</a>}
                 {product.business && (
                   <Link
                     href={`/business/${product.business.slug}#business-inquiry`}
@@ -483,15 +487,10 @@ export default async function ProductPage(props: ProductPageProps) {
               <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-2 text-xs text-slate-700">
                 <div className="flex items-center gap-1.5 font-bold text-emerald-800">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Secure Market PLV Checkout</span>
+                  <span>Arrange directly with the seller</span>
                 </div>
                 <ul className="space-y-1 text-[11px] text-slate-600">
-                  <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Pay online or choose cash on delivery or pickup.
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    <span className="text-emerald-600 font-bold">✓</span> Online vendor payouts are sent to their saved payout method after payment confirmation.
-                  </li>
+                  <li className="flex items-center gap-1.5"><span className="text-emerald-600 font-bold">✓</span> Agree on payment and delivery directly with the seller.</li>
                   <li className="flex items-center gap-1.5">
                     <span className="text-emerald-600 font-bold">✓</span> Message the seller on Market PLV with questions.
                   </li>

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: 'List Your Business Free \u2014 Reach Customers in Ghana',
   description:
-    'Create a free business profile on Perennial Link Ventures. Be discovered by buyers, receive marketplace orders, and message customers through Market PLV.',
+    'Create a free business profile on Perennial Link Ventures. Be discovered by buyers and share your seller contact details through Market PLV.',
   keywords: [
     'list my business Ghana',
     'free business listing Ghana',
@@ -42,7 +42,7 @@ export default function AdvertisePage() {
     <section className="hero-bg-animated text-white"><div className="mx-auto max-w-5xl px-4 py-20 sm:py-28 text-center space-y-6">
       <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-bold"><Globe2 className="h-4 w-4" /> For businesses everywhere</span>
       <h1 className="text-4xl font-black tracking-tight sm:text-6xl">Put your business where customers are searching.</h1>
-      <p className="mx-auto max-w-2xl text-lg text-sky-100">Create a searchable business profile, answer buyer questions on Market PLV, and receive orders through Paystack-enabled checkout.</p>
+      <p className="mx-auto max-w-2xl text-lg text-sky-100">Create a searchable business profile, show your contact details, and connect directly with buyers.</p>
       <Link href="/register"><Button size="lg" className="rounded-2xl bg-white px-7 font-extrabold text-sea hover:bg-sky-50">Create a free profile <ArrowRight className="ml-2 h-5 w-5" /></Button></Link>
     </div></section>
     <section className="mx-auto grid max-w-6xl gap-5 px-4 py-14 sm:grid-cols-3">

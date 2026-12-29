@@ -82,17 +82,9 @@ Production-ready, scalable Business Directory Platform similar to Yelp, Google B
 
 ## 📄 Hostinger Cloud Deployment
 Refer to [HOSTINGER_DEPLOYMENT.md](file:///c:/Users/pc/Desktop/Perennial%20Link%20Ventures/docs/HOSTINGER_DEPLOYMENT.md) for full server setup, PM2 process configuration, Nginx reverse proxy, and SSL setup.
-# Marketplace checkout setup
+Buyers contact sellers directly using the phone, WhatsApp, or message options on each listing. Payment, delivery, and pickup arrangements are made between the buyer and seller. Market PLV does not collect or process buyer payments.
 
-Card and Ghana Mobile Money orders are paid through Paystack. Set `PAYSTACK_SECRET_KEY` only in the deployment environment; do not commit or send it in chat. Configure the Paystack webhook to call `/api/v1/payments/paystack-webhook` so successful charges update order status even if the buyer closes checkout.
-
-Online checkout charges the vendor's listed product prices to the Market PLV Paystack balance. After a successful verified charge, the server initiates a vendor transfer to a saved Ghana bank or mobile money recipient; keep `PAYSTACK_SECRET_KEY` server-only. Paystack may require transfer approval and the balance must cover transfers. Sellers add a bank or mobile money destination during registration or from **Seller Dashboard → Payout method**. Visa is a buyer payment card and cannot receive a payout. Online and cash-on-delivery or pickup orders use the listed product prices. Delivery costs are arranged directly between buyer and seller.
-
-Ghana location suggestions supplement the existing administrative hierarchy with the GeoNames-based town dataset documented in [GHANA_TOWNS_ATTRIBUTION.md](lib/data/GHANA_TOWNS_ATTRIBUTION.md). Some town-to-district assignments are approximate; the address form allows buyers to type a town that is missing from the suggestions.
-
-Configure the Paystack webhook at `/api/v1/payments/paystack-webhook` for charge and transfer status events. Transfers are idempotently referenced and reconciled through webhook events. Review failed or unknown payouts in Paystack before retrying. See [Paystack Ghana disbursements](https://paystack.com/docs/v2/gh/disbursements/) and [Ghana transfer recipients](https://paystack.com/docs/v2/gh/disbursements/transfers/recipients).
-
-Apply database migrations with `pnpm exec prisma migrate deploy` before deploying. Market PLV stores a Paystack recipient code and masked payout details; full account numbers are sent to Paystack for recipient setup and are not stored in the app database.
+Ghana location suggestions supplement the existing administrative hierarchy with the GeoNames-based town dataset documented in [GHANA_TOWNS_ATTRIBUTION.md](lib/data/GHANA_TOWNS_ATTRIBUTION.md). Some town-to-district assignments are approximate; the address form allows sellers to type a town that is missing from the suggestions.
 
 Apply the new database migrations with `pnpm exec prisma migrate deploy` before deploying. Product uploads use the configured Vercel Blob or Cloudflare R2 storage credentials; local development writes files to the uploads directory.
 

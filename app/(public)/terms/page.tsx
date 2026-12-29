@@ -28,7 +28,7 @@ export default function TermsPage() {
             </div>
           </div>
           <p className="text-sm text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
-              Welcome to Perennial Link Ventures. These terms describe how our marketplace, orders, payment processing, messaging, delivery, and support work.
+              Welcome to Perennial Link Ventures. These terms describe how our marketplace, listings, direct seller contact, delivery, and support work.
           </p>
         </div>
 
@@ -45,21 +45,21 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">2. Product Postings and Business Listings</h2>
             <p>
-              Vendors are responsible for accurate product descriptions, prices, stock, payout details, and delivery information, and for fulfilling accepted orders. Market PLV may review, suspend, or remove listings that are misleading, fraudulent, abusive, unlawful, or infringe intellectual property rights. Sellers must add a supported bank or mobile money payout destination before accepting online payments.
+              Sellers are responsible for accurate product descriptions, prices, stock, contact, and delivery information. Buyers and sellers arrange purchases and payment directly with each other. Market PLV may review, suspend, or remove listings that are misleading, fraudulent, abusive, unlawful, or infringe intellectual property rights.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Orders, Payments &amp; Settlement</h2>
+            <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">3. Purchases and Payment</h2>
             <p>
-              Buyers place orders through Market PLV checkout. Paystack processes online payments; after a confirmed payment, Market PLV initiates a transfer of the vendor&apos;s listed product amount to their saved bank or mobile money destination. Transfer timing depends on available settlement funds and payment provider processing. Online and cash orders use the vendor&apos;s listed product prices. Any payment-provider charge is shown during payment. Market PLV does not provide user wallets or user-to-user transfers. Delivery timing, method, and any delivery charge are arranged between the buyer and vendor through Market PLV messages and are not included in checkout.
+              Market PLV provides product listings and contact tools. Buyers and sellers discuss availability, payment, delivery, pickup, returns, and any other purchase terms directly. Market PLV does not collect or process payments and does not hold buyer funds.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">4. Messaging &amp; Order Issues</h2>
             <p>
-              Buyers and vendors can communicate through Market PLV&apos;s messaging and inquiry features. Keep order questions and payment arrangements on the platform. Contact Market PLV support with your order number to report non-delivery, an incorrect or damaged item, a cancellation request, or another dispute. We review reports and may coordinate with the vendor. Where a refund is approved, it is returned through Paystack to the original payment method, subject to provider processing times. See our <Link href="/returns" className="text-sea underline">Returns &amp; Refunds Policy</Link> for details.
+              Buyers and sellers can communicate through the contact details and inquiry features shown on listings. Contact the seller directly about a purchase or any resolution. Market PLV may review reports about listings or account conduct. See our <Link href="/returns" className="text-sea underline">Purchase Resolution</Link> page for details.
             </p>
           </section>
 

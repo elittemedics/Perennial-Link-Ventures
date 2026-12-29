@@ -11,13 +11,13 @@ import {
   Clock,
   Building2,
   Package,
-  MessageSquare,
+  MessageSquare, Phone, MessageCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { BusinessBrandFallback } from '@/components/common/BusinessBrandFallback';
 import { Card } from '@/components/ui/card';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatWhatsAppNumber } from '@/lib/utils';
 import ClientInquiryForm from './ClientInquiryForm';
 import ClientReviewForm from './ClientReviewForm';
 import ProductCard from '@/components/products/ProductCard';
@@ -241,23 +241,23 @@ export default async function BusinessDetailPage(props: BusinessPageProps) {
               </div>
             </div>
 
-            <Link href="#business-inquiry" className="mt-4 shrink-0">
-              <Button size="sm" className="w-full gap-2 bg-sea text-white shadow-md hover:bg-sky-700">
-                <MessageSquare className="w-4 h-4" /> Message business
-              </Button>
-            </Link>
+            <div className="mt-4 flex w-full shrink-0 flex-col gap-2 sm:w-auto">
+              {business.phone && <a href={`tel:${business.phone}`} className="inline-flex items-center justify-center gap-2 rounded-lg bg-sea px-4 py-2 text-sm font-bold text-white hover:bg-sky-700"><Phone className="h-4 w-4" />Call {business.phone}</a>}
+              {business.whatsapp && <a href={`https://wa.me/${formatWhatsAppNumber(business.whatsapp)}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700"><MessageCircle className="h-4 w-4" />WhatsApp</a>}
+              <Link href="#business-inquiry" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700"><MessageSquare className="h-4 w-4" />Message</Link>
+            </div>
           </div>
 
-          {/* Keep business questions and purchase checkout on Market PLV. */}
+          {/* Direct seller contact and product browsing. */}
           <div className="mt-4 p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">
                 📢
               </div>
               <div>
-                <h4 className="font-bold text-sm">Shop and message on Market PLV</h4>
+                <h4 className="font-bold text-sm">Contact the seller to buy</h4>
                 <p className="text-xs text-sky-800">
-                  Place product orders and pay through Market PLV checkout. Send the business a message here if you have a question.
+                  Browse their products and arrange payment directly with the business.
                 </p>
               </div>
             </div>

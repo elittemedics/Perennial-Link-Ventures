@@ -24,10 +24,6 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [payoutMethod, setPayoutMethod] = useState<'mobile_money' | 'bank'>('mobile_money');
-  const [payoutProviders, setPayoutProviders] = useState<{ name: string; code: string }[]>([]);
-  const [payoutProvider, setPayoutProvider] = useState('');
-  const [payoutAccount, setPayoutAccount] = useState('');
 
   // ── Google OAuth ─────────────────────────────────────────────────────────
   const handleGoogleSignIn = () => {
@@ -37,7 +33,6 @@ export default function RegisterPage() {
   };
 
   const isValidEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
-  useEffect(() => { if (role !== 'BUSINESS_OWNER') return; fetch(`/api/v1/payout-method?type=${payoutMethod === 'bank' ? 'bank' : 'mobile_money'}`).then((response) => response.json()).then((data) => { setPayoutProviders(data.providers || []); setPayoutProvider(''); }).catch(() => setPayoutProviders([])); }, [role, payoutMethod]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +51,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/v1/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email: email.trim(), phone: fullPhone, password, role, payoutMethod, payoutProvider, payoutAccount: payoutAccount.trim() }),
+        body: JSON.stringify({ name, email: email.trim(), phone: fullPhone, password, role }),
       });
 
       const data = await readApiResponse<{ success?: boolean; error?: string }>(res);
@@ -149,7 +144,6 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {role === 'BUSINESS_OWNER' && <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4"><p className="text-sm font-bold text-slate-900">Where should online order payouts go?</p><p className="text-xs text-slate-600">Choose a Ghana bank account or mobile money wallet. Visa cards can be used to pay, but cannot receive payouts.</p><label className="block text-xs font-semibold">Payout method<select value={payoutMethod} onChange={(event) => setPayoutMethod(event.target.value as typeof payoutMethod)} className="mt-1 w-full rounded-lg border bg-white p-2.5"><option value="mobile_money">Mobile Money</option><option value="bank">Bank account</option></select></label><label className="block text-xs font-semibold">Provider<select required value={payoutProvider} onChange={(event) => setPayoutProvider(event.target.value)} className="mt-1 w-full rounded-lg border bg-white p-2.5"><option value="">Choose provider</option>{payoutProviders.map((provider) => <option key={provider.code} value={provider.code}>{provider.name}</option>)}</select></label><Input label={payoutMethod === 'bank' ? 'Bank account number' : 'Mobile money number'} required value={payoutAccount} onChange={(event) => setPayoutAccount(event.target.value)} placeholder={payoutMethod === 'bank' ? 'Account number' : '0241234567'} /><p className="text-[11px] text-slate-500">The payout recipient is verified when your account is created. Your full account number is not stored by Market PLV.</p></div>}
 
             <Input
               label="Full Name"

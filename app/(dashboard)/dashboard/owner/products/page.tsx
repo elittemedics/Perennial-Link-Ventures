@@ -317,7 +317,7 @@ export default function OwnerProductsPage() {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[11px] text-slate-500">Products are sold and paid for through Market PLV checkout.</p>
+                <p className="mt-1 text-[11px] text-slate-500">Buyers contact you directly to arrange payment and purchase.</p>
               </div>
 
               <Input
@@ -424,7 +424,7 @@ export default function OwnerProductsPage() {
                 {formData.hasDelivery && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Input label="Delivery range / area" value={formData.deliveryRange} onChange={(e) => setFormData({ ...formData, deliveryRange: e.target.value })} placeholder="e.g. Nationwide, Accra only, Within 20km" helperText="Let buyers know where you deliver." />
-                    <p className="text-xs text-slate-500 sm:col-span-2">Agree on delivery timing and any delivery charge with the buyer through Market PLV messages. Delivery charges are not collected at checkout.</p>
+                    <p className="text-xs text-slate-500 sm:col-span-2">Agree on delivery timing and any delivery charge directly with the buyer.</p>
                   </div>
                 )}
               </div>
@@ -482,7 +482,7 @@ export default function OwnerProductsPage() {
                   <Input label="Quantity (optional)" type="number" value={editDraft.quantity} onChange={(e) => setEditDraft({ ...editDraft, quantity: e.target.value })} />
                 </div>
                 <Input label="Location (optional)" value={editDraft.location} onChange={(e) => setEditDraft({ ...editDraft, location: e.target.value })} />
-                <p className="text-xs text-slate-500">Agree on delivery timing and any delivery charge with the buyer through Market PLV messages. Delivery charges are not collected at checkout.</p>
+                <p className="text-xs text-slate-500">Agree on delivery timing and any delivery charge directly with the buyer.</p>
                 <Textarea label="Description (optional)" rows={3} value={editDraft.description} onChange={(e) => setEditDraft({ ...editDraft, description: e.target.value })} />
                 <MultiImageUpload
                   label="Product Images (Up to 4)"

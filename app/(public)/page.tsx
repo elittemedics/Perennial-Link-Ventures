@@ -111,7 +111,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-sm sm:text-base text-sky-100 max-w-3xl mx-auto font-normal leading-relaxed">
-            Discover products from sellers, place orders online, and pay securely on Market PLV. Message businesses and follow your orders from your account.
+            Discover products, contact sellers directly, and arrange your purchase with them.
           </p>
 
         </div>
@@ -139,7 +139,7 @@ export default async function HomePage() {
               </div>
               <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Latest products</h2>
               <p className="mt-1 text-sm text-slate-500 max-w-2xl">
-                Browse products, message the business on Market PLV, and pay through secure checkout.
+                Browse products and contact sellers to arrange payment directly.
               </p>
             </div>
 
@@ -213,7 +213,7 @@ export default async function HomePage() {
             <span className="gradient-text">In Front of Buyers Today</span>
           </h2>
           <p className="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
-              Reach more buyers with your products and manage customer orders in one place. Business registration is free.
+              Reach more buyers with your products and connect with them directly. Business registration is free.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5 pt-2">
             <Link href="/register">

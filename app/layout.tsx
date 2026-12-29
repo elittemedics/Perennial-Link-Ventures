@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: '%s | Market PLV',
   },
   description:
-    'Discover, buy, and sell products and services in Ghana. Place orders and pay through Market PLV with Paystack checkout, message vendors on the platform, and follow delivery updates from your account.',
+    'Discover products and services in Ghana, contact sellers directly, and arrange purchases with them.',
   keywords: [
     // Brand
     'Market PLV',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     'buy products Ghana online',
     'Accra marketplace',
     'Ghana business directory and marketplace',
-    'Paystack online marketplace checkout',
+    'direct seller contact marketplace',
     'verified companies Ghana',
     'best price in Ghana',
   ],
@@ -140,7 +140,7 @@ export default function RootLayout({
     name: 'Market PLV',
     url: appUrl,
     description:
-      'Online marketplace connecting buyers with verified businesses for electronics, laptops, phones, fashion, home goods, and services, with on-platform messaging and secure checkout.',
+      'Online marketplace connecting buyers with sellers for electronics, laptops, phones, fashion, home goods, and services, with direct seller contact.',
     logo: `${appUrl}/icon.png`,
     image: `${appUrl}/og-image.png`,
     telephone: '+233594772823',

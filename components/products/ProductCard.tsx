@@ -21,12 +21,16 @@ export interface ProductItemProps {
     location?: string | null;
     productCategory?: string;
     hasDelivery?: boolean;
+    videoUrl?: string | null;
+    owner?: { id: string; name: string | null; phone?: string | null } | null;
     deliveryRange?: string | null;
     business: {
       name: string;
       slug: string;
       isVerified?: boolean;
       cityName?: string;
+      phone?: string | null;
+      whatsapp?: string | null;
     } | null;
   };
   hideBusinessInfo?: boolean;
@@ -185,14 +189,14 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
             </div>
           </div>
 
-          {/* Keep browsing, questions, and checkout on Market PLV. */}
+          {/* Browse the listing and contact its seller directly. */}
           <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5">
             <Link
               href={`/product/${product.id}`}
               onClick={trackView}
               className="flex-1 flex items-center justify-center gap-1 text-[11px] font-bold text-white bg-sea hover:bg-sky-600 rounded-xl py-2 px-2 transition-colors shadow-2xs"
             >
-              <span>View &amp; Buy</span>
+              <span>Contact seller</span>
             </Link>
           </div>
         </div>

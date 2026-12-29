@@ -36,7 +36,7 @@ export async function generateMetadata(props: ListingsPageProps): Promise<Metada
   return {
     title: 'All Business Listings in Ghana',
     description:
-      'Browse verified businesses listed on Perennial Link Ventures. Filter by category, city, and rating. Message vendors and place product orders through Market PLV.',
+      'Browse verified businesses listed on Perennial Link Ventures. Filter by category, city, and rating, then contact sellers directly.',
     alternates: { canonical: `${baseUrl}/listings` },
     openGraph: {
       title: 'All Business Listings in Ghana | Perennial Link Ventures',

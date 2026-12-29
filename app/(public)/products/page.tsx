@@ -29,7 +29,7 @@ export async function generateMetadata(props: ProductsPageProps): Promise<Metada
 
   if (query && category) {
     title = `Buy ${query} in ${category} Online — Best Prices | Market PLV`;
-    description = `Find and buy ${query} in ${category} from sellers on Market PLV. Compare prices, message vendors, and pay securely through checkout.`;
+    description = `Find ${query} in ${category} from sellers on Market PLV. Compare prices and contact vendors directly.`;
   } else if (query) {
     title = `Buy ${query} Online — Best Deals & Verified Sellers | Market PLV`;
     description = `Looking for ${query}? Browse authentic listings with real photos and verified seller contacts on Market PLV.`;
@@ -175,7 +175,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
             <Badge className="bg-emerald-600 text-white border-none px-3 py-1">Market PLV Verified Marketplace</Badge>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Browse Products & Direct Deals</h1>
             <p className="text-slate-300 text-xs sm:text-sm">
-              Browse verified vendors, message them on Market PLV, and pay through secure checkout.
+              Browse products and contact sellers directly to arrange payment.
             </p>
           </div>
 

@@ -28,11 +28,11 @@ export default function PrivacyPage() {
             </div>
           </div>
           <p className="text-sm text-slate-600 leading-relaxed pt-2 border-t border-slate-100">
-            Perennial Link Ventures (&quot;Perennial Link Ventures&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) operates an online marketplace where customers can browse products, place orders, pay through Paystack, and message vendors on the platform.
+            Perennial Link Ventures (&quot;Perennial Link Ventures&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) operates an online marketplace where customers browse products and contact sellers directly.
             This Privacy Policy explains what personal information we collect, how we use it, when we may share it, how we protect it, and the choices and rights available to you.
           </p>
           <p className="text-xs font-bold text-slate-700 bg-sky-50 border border-sky-100 p-3 rounded-xl">
-            By using our website, creating an account, submitting a business listing, placing an order, or otherwise using our services, you acknowledge the practices described in this Privacy Policy.
+            By using our website, creating an account, submitting a business listing, or otherwise using our services, you acknowledge the practices described in this Privacy Policy.
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">1. Who We Are</h2>
             <p>
-              Perennial Link Ventures operates Market PLV, an online marketplace where vendors list products, receive orders, and message buyers through the platform. Paystack processes online checkout payments and Market PLV uses its transfer services to send confirmed vendor payouts to the bank or mobile money destination vendors provide. We do not store full payout account numbers in the Market PLV database.
+              Perennial Link Ventures operates Market PLV, an online marketplace where sellers list products and buyers use published seller contact details to discuss purchases directly. Market PLV does not collect buyer payments or store payment credentials.
             </p>
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1 text-xs font-medium">
               <p className="font-bold text-slate-900 mb-1">Our Contact Details:</p>
@@ -96,8 +96,8 @@ export default function PrivacyPage() {
               </div>
 
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">D. Orders and Payments</h3>
-                <p className="text-xs text-slate-600">When you place an order, we process order items, amount, delivery or pickup details, and order status so the vendor can fulfill it. Paystack processes payment information and transaction details. We store payment references and status information but do not store full card details.</p>
+                <h3 className="font-bold text-slate-900 text-sm">D. Seller Contact</h3>
+                <p className="text-xs text-slate-600">When sellers submit phone and WhatsApp details for publication, those details are shown on their public listings so buyers can contact them. Purchase arrangements take place directly between the buyer and seller.</p>
               </div>
 
               <div>
@@ -124,7 +124,7 @@ export default function PrivacyPage() {
               <li>Create and manage user accounts</li>
               <li>Provide our directory and marketplace services</li>
               <li>Publish and manage business listings, products, and service profiles</li>
-              <li>Process orders, route vendor payment shares through Paystack, and support fulfillment</li>
+              <li>Publish seller contact details and help buyers discover products</li>
               <li>Provide in-platform messaging between buyers and vendors</li>
               <li>Respond to inquiries and support requests</li>
               <li>Verify or review business information where appropriate</li>
@@ -139,7 +139,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">4. Public Business Listings</h2>
             <p>
               Businesses should understand that information deliberately submitted for publication in a public listing may be accessible to members of the public.
-              This includes business names, descriptions, locations, product catalog items, prices, and uploaded photos. Business contact and payout onboarding information is used to operate the service and is not shown as a buyer-facing contact method.
+              This includes business names, descriptions, locations, product catalog items, prices, uploaded photos, and any phone or WhatsApp details a seller provides for publication.
             </p>
           </section>
 
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">6. Sharing of Personal Information</h2>
             <p><strong>We do not sell personal information.</strong> We may disclose information where reasonably necessary:</p>
             <ul className="list-disc pl-5 text-xs text-slate-600 space-y-1">
-              <li>To service providers that help us operate, maintain, secure, or improve the platform, including Paystack for payment processing and settlement</li>
+              <li>To service providers that help us operate, maintain, secure, or improve the platform</li>
               <li>To technology, hosting, storage, analytics, communications, or security providers</li>
               <li>Where you have chosen to publish the information publicly</li>
               <li>To investigate fraud, security incidents, or violations of our Terms</li>

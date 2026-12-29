@@ -5,6 +5,10 @@ const unsafeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (request.cookies.get('plv-account-mode')?.value === 'buyer' && pathname.startsWith('/dashboard/owner')) {
+    return NextResponse.redirect(new URL('/products', request.url));
+  }
+
   // Browser requests that change data must come from this site. This protects
   // cookie-authenticated API routes from cross-site request forgery.
   if (pathname.startsWith('/api/') && unsafeMethods.has(request.method)) {

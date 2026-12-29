@@ -17,7 +17,6 @@ function LoginContent() {
   const oauthError = searchParams.get('error');
   const nextPath = searchParams.get('next');
   const safeNextPath = nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//') && !nextPath.includes('\\') ? nextPath : null;
-  const checkoutSignIn = safeNextPath === '/checkout';
 
   const [email, setEmail]             = useState('');
   const [password, setPassword]       = useState('');
@@ -77,7 +76,7 @@ function LoginContent() {
             Sign In to Your Account
           </CardTitle>
           <CardDescription className="text-slate-500 text-xs">
-            {checkoutSignIn ? 'Sign in with Google to continue to your checkout. Your cart will stay saved.' : 'Access your business dashboard, reviews, and inquiries.'}
+            {'Access your seller dashboard, reviews, and inquiries.'}
           </CardDescription>
         </CardHeader>
 
