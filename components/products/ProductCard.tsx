@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { formatGHS } from '@/lib/utils';
 import { Building2, Eye, Images, Bookmark, BookmarkCheck, Truck, StoreIcon } from 'lucide-react';
 import ProductModal from '@/components/products/ProductModal';
+import { getProductFallbackImage } from '@/lib/product-image';
 
 export interface ProductItemProps {
   product: {
@@ -105,9 +106,9 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
         >
           <Image
             src={
+              product.images?.[0]?.url ||
               product.image ||
-              (product.images && product.images[0]?.url) ||
-              'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'
+              getProductFallbackImage(product.title, product.productCategory)
             }
             alt={product.title}
             fill

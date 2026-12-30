@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
+import { getProductFallbackImage } from '@/lib/product-image';
 
 export interface ProductModalProps {
   product: {
@@ -53,7 +54,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
       ? product.images.map((img) => img.url)
       : product?.image
       ? [product.image]
-      : ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&q=80&w=800'];
+      : [getProductFallbackImage(product?.title, product?.productCategory)];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
   const [saved, setSaved] = useState(false);
