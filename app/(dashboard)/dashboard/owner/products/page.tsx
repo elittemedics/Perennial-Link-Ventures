@@ -438,7 +438,7 @@ export default function OwnerProductsPage() {
                   prefix="product"
                 />
               </div>
-              <ProductVideoUpload value={formData.videoUrl} onChange={(videoUrl) => setFormData({ ...formData, videoUrl })} />
+              <ProductVideoUpload value={formData.videoUrl} createPoster={formData.images.length === 0 && !formData.image} onChange={(videoUrl, posterUrl) => setFormData((current) => ({ ...current, videoUrl, image: current.images.length === 0 ? posterUrl : current.image }))} />
 
               <Button type="submit" variant="primary" isLoading={isLoading} className="w-full gap-2 sm:col-span-2">
                 <PlusCircle className="w-4 h-4" /> Save Product to Store
@@ -491,7 +491,7 @@ export default function OwnerProductsPage() {
                   maxImages={4}
                   prefix="product"
                 />
-                <ProductVideoUpload value={editDraft.videoUrl} onChange={(videoUrl) => setEditDraft({ ...editDraft, videoUrl })} />
+                <ProductVideoUpload value={editDraft.videoUrl} createPoster={editDraft.images.length === 0 && !editDraft.image} onChange={(videoUrl, posterUrl) => setEditDraft((current) => ({ ...current, videoUrl, image: current.images.length === 0 ? posterUrl : current.image }))} />
                 <Button type="submit" variant="primary" className="gap-2"><Pencil className="w-4 h-4" /> Save changes</Button>
               </form>
             </Card>

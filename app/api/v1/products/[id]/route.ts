@@ -84,7 +84,7 @@ export async function PUT(
           })),
         };
       } else {
-        updateData.image = null;
+        updateData.image = validated.image || null;
       }
     }
 

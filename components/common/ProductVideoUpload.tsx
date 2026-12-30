@@ -6,6 +6,39 @@ import { readApiResponse } from '@/lib/api-client';
 
 const MAX_SECONDS = 10;
 
+function capturePoster(file: File): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.preload = 'auto';
+    video.playsInline = true;
+    video.src = objectUrl;
+    const cleanup = () => URL.revokeObjectURL(objectUrl);
+    video.onerror = () => { cleanup(); reject(new Error('Could not create a cover image from this video.')) };
+    video.onloadeddata = () => {
+      video.currentTime = Math.min(0.2, Math.max(0, video.duration / 2));
+    };
+    video.onseeked = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) {
+        cleanup();
+        reject(new Error('Could not create a cover image from this video.'));
+        return;
+      }
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        cleanup();
+        if (!blob) return reject(new Error('Could not create a cover image from this video.'));
+        resolve(new File([blob], 'product-video-cover.webp', { type: 'image/webp', lastModified: Date.now() }));
+      }, 'image/webp', 0.88);
+    };
+  });
+}
+
 function trimVideo(file: File, duration: number): Promise<File> {
   return new Promise((resolve, reject) => {
     const sourceUrl = URL.createObjectURL(file);
@@ -48,7 +81,7 @@ function trimVideo(file: File, duration: number): Promise<File> {
   });
 }
 
-export default function ProductVideoUpload({ value, onChange }: { value: string | null; onChange: (url: string | null) => void }) {
+export default function ProductVideoUpload({ value, onChange, createPoster = false }: { value: string | null; onChange: (url: string | null, posterUrl: string | null) => void; createPoster?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -68,13 +101,24 @@ export default function ProductVideoUpload({ value, onChange }: { value: string 
         metadata.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Could not read this video file.')); };
       });
       const clippedFile = duration > MAX_SECONDS ? await trimVideo(file, duration) : file;
+      let posterUrl: string | null = null;
+      if (createPoster) {
+        const poster = await capturePoster(clippedFile);
+        const posterBody = new FormData();
+        posterBody.append('file', poster);
+        posterBody.append('prefix', 'product-video-cover');
+        const posterResponse = await fetch('/api/v1/upload', { method: 'POST', body: posterBody });
+        const posterData = await readApiResponse<{ success?: boolean; url?: string; error?: string }>(posterResponse);
+        if (!posterResponse.ok || !posterData.success || !posterData.url) throw new Error(posterData.error || 'Could not save the video cover image.');
+        posterUrl = posterData.url;
+      }
       const body = new FormData();
       body.append('file', clippedFile);
       body.append('prefix', 'product-video');
       const response = await fetch('/api/v1/upload', { method: 'POST', body });
       const data = await readApiResponse<{ success?: boolean; url?: string; error?: string }>(response);
       if (!response.ok || !data.success || !data.url) throw new Error(data.error || 'Video upload failed.');
-      onChange(data.url);
+      onChange(data.url, posterUrl);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Video upload failed.');
     } finally {
@@ -88,9 +132,9 @@ export default function ProductVideoUpload({ value, onChange }: { value: string 
     <p className="text-[11px] text-slate-500">Longer videos are automatically trimmed to the first 10 seconds.</p>
     {value ? <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3">
       <span className="flex items-center gap-2 text-xs font-medium text-emerald-700"><Video className="h-4 w-4" /> Product video uploaded</span>
-      <button type="button" onClick={() => onChange(null)} aria-label="Remove video" className="rounded-full p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>
+      <button type="button" onClick={() => onChange(null, null)} aria-label="Remove video" className="rounded-full p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600"><X className="h-4 w-4" /></button>
     </div> : <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/50 px-4 py-5 text-sm font-semibold text-slate-700 hover:bg-sky-50 disabled:opacity-60">
-      {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Trimming and uploading…</> : <><Video className="h-4 w-4 text-sea" /> Choose product video</>}
+      {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {createPoster ? 'Creating cover and uploading…' : 'Trimming and uploading…'}</> : <><Video className="h-4 w-4 text-sea" /> Choose product video</>}
     </button>}
     <input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" onChange={(event) => void upload(event.target.files?.[0])} />
     {error && <p className="text-xs text-rose-700">{error}</p>}
