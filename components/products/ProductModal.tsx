@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
-import { getProductFallbackImage } from '@/lib/product-image';
 
 export interface ProductModalProps {
   product: {
@@ -54,7 +53,7 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
       ? product.images.map((img) => img.url)
       : product?.image
       ? [product.image]
-      : [getProductFallbackImage(product?.title, product?.productCategory)];
+      : [];
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -240,13 +239,13 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
           onTouchEnd={handleTouchEnd}
         >
           <div className="relative flex-1 w-full aspect-square md:aspect-auto rounded-xl overflow-hidden bg-slate-950 flex items-center justify-center border border-white/10">
-          {showVideo && product.videoUrl ? <video src={product.videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 z-20 h-full w-full bg-black object-contain" aria-label={`${product.title} video`} /> : <Image
+          {showVideo && product.videoUrl ? <video src={product.videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 z-20 h-full w-full bg-black object-contain" aria-label={`${product.title} video`} /> : activeImageUrl ? <Image
               src={activeImageUrl}
               alt={product.title}
               fill
               priority
               className="object-contain p-2"
-            />}
+            /> : <div className="absolute inset-0 bg-slate-100" aria-label={`${product.title} has no image`} />}
             {discount && (
               <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shadow-md">
                 -{discount}% OFF

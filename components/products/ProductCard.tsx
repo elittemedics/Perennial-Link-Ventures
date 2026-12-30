@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { formatGHS } from '@/lib/utils';
 import { Building2, Eye, Images, Bookmark, BookmarkCheck, Truck, StoreIcon } from 'lucide-react';
 import ProductModal from '@/components/products/ProductModal';
-import { getProductFallbackImage } from '@/lib/product-image';
 
 export interface ProductItemProps {
   product: {
@@ -77,6 +76,7 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
   };
 
   const imageCount = product.images && product.images.length > 0 ? product.images.length : (product.image ? 1 : 0);
+  const coverImage = product.images?.[0]?.url || product.image;
   const customerPrice = { total: product.price };
 
   return (
@@ -104,17 +104,13 @@ export default function ProductCard({ product, hideBusinessInfo = false }: Produ
           className="block relative aspect-square bg-slate-50 overflow-hidden"
           title={`View details for ${product.title}`}
         >
-          <Image
-            src={
-              product.images?.[0]?.url ||
-              product.image ||
-              getProductFallbackImage(product.title, product.productCategory)
-            }
+          {coverImage && <Image
+            src={coverImage}
             alt={product.title}
             fill
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover group-hover:scale-105 transition-transform duration-300"
-          />
+          />}
 
           {discount && (
             <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md leading-tight shadow-sm z-10">

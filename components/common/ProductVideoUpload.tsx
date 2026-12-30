@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Video, X } from 'lucide-react';
 import { readApiResponse } from '@/lib/api-client';
 
@@ -32,6 +32,31 @@ function capturePoster(file: File): Promise<File> {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
       canvas.toBlob((blob) => {
         cleanup();
+        if (!blob) return reject(new Error('Could not create a cover image from this video.'));
+        resolve(new File([blob], 'product-video-cover.webp', { type: 'image/webp', lastModified: Date.now() }));
+      }, 'image/webp', 0.88);
+    };
+  });
+}
+
+function capturePosterFromUrl(url: string): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
+    video.muted = true;
+    video.preload = 'auto';
+    video.playsInline = true;
+    video.src = url;
+    video.onerror = () => reject(new Error('Could not read the uploaded video to create its cover image.'));
+    video.onloadeddata = () => { video.currentTime = Math.min(0.2, Math.max(0, video.duration / 2)); };
+    video.onseeked = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) return reject(new Error('Could not create a cover image from this video.'));
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
         if (!blob) return reject(new Error('Could not create a cover image from this video.'));
         resolve(new File([blob], 'product-video-cover.webp', { type: 'image/webp', lastModified: Date.now() }));
       }, 'image/webp', 0.88);
@@ -85,6 +110,32 @@ export default function ProductVideoUpload({ value, onChange, createPoster = fal
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    if (!value || !createPoster) return;
+    let cancelled = false;
+    setBusy(true);
+    setError('');
+    void (async () => {
+      try {
+        const poster = await capturePosterFromUrl(value);
+        const body = new FormData();
+        body.append('file', poster);
+        body.append('prefix', 'product-video-cover');
+        const response = await fetch('/api/v1/upload', { method: 'POST', body });
+        const data = await readApiResponse<{ success?: boolean; url?: string; error?: string }>(response);
+        if (!response.ok || !data.success || !data.url) throw new Error(data.error || 'Could not save the video cover image.');
+        if (!cancelled) onChangeRef.current(value, data.url);
+      } catch (cause) {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not create the video cover image.');
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [createPoster, value]);
 
   const upload = async (file?: File) => {
     if (!file) return;

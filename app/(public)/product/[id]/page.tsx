@@ -9,7 +9,6 @@ import {
   StoreIcon, ChevronRight, ArrowLeft, Star, ShieldAlert
 } from 'lucide-react';
 import { formatGHS, formatWhatsAppNumber } from '@/lib/utils';
-import { getProductFallbackImage } from '@/lib/product-image';
 import ProductCard from '@/components/products/ProductCard';
 import ProductGalleryViewer from './ProductGalleryViewer';
 import ProductReviews from '@/components/products/ProductReviews';
@@ -170,7 +169,7 @@ export default async function ProductPage(props: ProductPageProps) {
       ? product.images.map((img) => img.url)
       : product.image
       ? [product.image]
-      : [getProductFallbackImage(product.title, product.productCategory)];
+      : [];
 
   const discount =
     product.discountPercentage ||

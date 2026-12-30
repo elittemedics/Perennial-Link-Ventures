@@ -56,14 +56,14 @@ export default function ProductGalleryViewer({ images, title, discount, videoUrl
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {showVideo && videoUrl ? <video src={videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" aria-label={`${title} video`} /> : <Image
+        {showVideo && videoUrl ? <video src={videoUrl} controls autoPlay playsInline preload="metadata" className="absolute inset-0 h-full w-full bg-black object-contain" aria-label={`${title} video`} /> : activeImage ? <Image
           src={activeImage}
           alt={title}
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-contain p-4"
-        />}
+        /> : <div className="absolute inset-0 bg-slate-100" aria-label={`${title} has no image`} />}
 
         {discount && (
           <span className="absolute top-4 left-4 bg-red-600 text-white text-xs font-black px-3 py-1 rounded-xl shadow-lg z-10">

@@ -491,7 +491,20 @@ export default function OwnerProductsPage() {
                   maxImages={4}
                   prefix="product"
                 />
-                <ProductVideoUpload value={editDraft.videoUrl} createPoster={editDraft.images.length === 0 && !editDraft.image} onChange={(videoUrl, posterUrl) => setEditDraft((current) => ({ ...current, videoUrl, image: current.images.length === 0 ? posterUrl : current.image }))} />
+                <ProductVideoUpload value={editDraft.videoUrl} createPoster={editDraft.images.length === 0 && !editDraft.image} onChange={(videoUrl, posterUrl) => {
+                  setEditDraft((current) => ({ ...current, videoUrl, image: current.images.length === 0 ? posterUrl : current.image }));
+                  if (posterUrl && videoUrl === editingProduct.videoUrl && !editingProduct.image && !(editingProduct.images?.length)) {
+                    void fetch(`/api/v1/products/${editingProduct.id}`, {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ image: posterUrl }),
+                    }).then(async (response) => {
+                      if (!response.ok) return;
+                      setProducts((current) => current.map((product) => product.id === editingProduct.id ? { ...product, image: posterUrl } : product));
+                      setEditingProduct((current) => current ? { ...current, image: posterUrl } : current);
+                    }).catch(() => null);
+                  }
+                }} />
                 <Button type="submit" variant="primary" className="gap-2"><Pencil className="w-4 h-4" /> Save changes</Button>
               </form>
             </Card>
